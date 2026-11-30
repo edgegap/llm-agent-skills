@@ -2,6 +2,10 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.50.1 (unreleased)
+
+- `edgegap-grok` 0.1.1: the matchmaker path is verified with Crown Keeper on 2026-11-30 (end-to-end test PASS, HOST_ASSIGNED at 15 s, self-stop 11 s after the match; two browser tabs with Find match on one deployment). Phase 3 adds how to add a profile to a shared matchmaker. `edgegap` 0.50.1 (pack version).
+
 ## 0.50.0 (unreleased)
 
 A skill for games written by Grok (grok.com), from [netcode-sample-grok-crown-keeper](https://github.com/edgegap/netcode-sample-grok-crown-keeper). Verified on Edgegap on 2026-11-30: Grok (free account, model picker on Fast) wrote Crown Keeper from one prompt as one HTML code block that played in its Preview pane and already met the four server requirements; Copy code gave the exact file; the split script copied the rules out with no edits; GitHub Actions built the image; two browser tabs played one match with two bots on a direct deployment (`?server=`), two headless players played a full match on a second deployment, and each stopped itself after the match.
