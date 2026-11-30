@@ -1,0 +1,6 @@
+interface:
+  display_name: "Edgegap Grok games"
+  short_description: "Grok-made HTML games online"
+  default_prompt: "Use $edgegap-grok to make this game Grok wrote online multiplayer on Edgegap."
+policy:
+  allow_implicit_invocation: true
