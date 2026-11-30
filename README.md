@@ -166,6 +166,20 @@ Worked example: [netcode-sample-codex-slime-sumo](https://github.com/edgegap/net
 
 To keep Codex on the Edgegap rules in a game repo, copy [`skills/edgegap/assets/AGENTS.md`](skills/edgegap/assets/AGENTS.md) into the repo's `AGENTS.md`.
 
+### Grok Build: plugin
+
+Install the plugin in [Grok Build](https://x.ai/cli) (the `grok` CLI), turn it on, and sign in to the hosted Edgegap MCP server once:
+
+```bash
+grok plugin install edgegap/llm-agent-skills --trust
+grok plugin enable edgegap
+grok mcp login edgegap
+```
+
+`--trust` lets the plugin load its skills and its MCP server; Grok shows the source and stops without it. `grok mcp login edgegap` opens the Edgegap sign-in in the browser; no API token is needed. `grok mcp doctor` then shows `edgegap` with its tools, and `/skills` in a session lists the `edgegap-*` skills. Update later with `grok plugin update edgegap`.
+
+Made a game in Grok chat on grok.com? The `edgegap-grok` skill takes it online: worked example [netcode-sample-grok-crown-keeper](https://github.com/edgegap/netcode-sample-grok-crown-keeper).
+
 ### Other agents
 
 Each skill is a plain folder: `SKILL.md`, plus `references/` and sometimes `assets/`. Use the `skills` CLI above, or point your agent at `skills/edgegap/SKILL.md` (or `skills/edgegap-unity/SKILL.md` for Unity, `skills/edgegap-fishnet/SKILL.md` for FishNet, `skills/edgegap-purrnet/SKILL.md` for PurrNet, `skills/edgegap-unreal/SKILL.md` for Unreal Engine, `skills/edgegap-colyseus/SKILL.md` for Colyseus servers, `skills/edgegap-nakama/SKILL.md` for Nakama backends, `skills/edgegap-manus/SKILL.md` for Manus games). Manus users can import `skills/edgegap-manus` in Manus (Plugins & Skills → Skills → Create → Import skill from GitHub) or upload the folder. For the MCP server in other clients (Cursor, VS Code, Codex, Claude Desktop), see [llm-mcp-server](https://github.com/edgegap/llm-mcp-server).
