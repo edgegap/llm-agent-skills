@@ -1,0 +1,15 @@
+[
+  {"query": "Grok wrote me a little arena game on grok.com, it plays in the preview. How do I make it online so my friends can join?", "expected_skill": "edgegap-grok"},
+  {"query": "What should I tell Grok so the HTML game it writes can run on a real multiplayer server later?", "expected_skill": "edgegap-grok"},
+  {"query": "I copied the code Grok gave me into game.html, it has bots and a canvas. Add Find Match and servers on Edgegap but keep the solo mode.", "expected_skill": "edgegap-grok"},
+  {"query": "My Grok game has its rules between RULES:BEGIN and RULES:END. Split them out and host the server on Edgegap.", "expected_skill": "edgegap-grok"},
+  {"query": "I keep changing my game in the Grok chat; how do I keep the server rules in sync with the file?", "expected_skill": "edgegap-grok"},
+  {"query": "xAI's Grok made a multiplayer-looking game but it's all bots in one HTML file. Can players actually play each other on dedicated servers?", "expected_skill": "edgegap-grok"},
+  {"query": "Claude made me a game as an artifact on claude.ai. How do I make it online multiplayer?", "expected_skill": "edgegap-chat-canvas"},
+  {"query": "My Gemini Canvas game should get a Find match button and real servers", "expected_skill": "edgegap-chat-canvas"},
+  {"query": "I vibe-coded a single-player game with Lovable and want online matches", "expected_skill": "edgegap-vibe-coded"},
+  {"query": "three.js arena game with a node ws server, I want Find Match and a server per match on edgegap", "expected_skill": "edgegap-threejs"},
+  {"query": "How do I get Grok to write cleaner CSS for my landing page?", "expected_skill": null},
+  {"query": "Which Grok model is best for coding questions?", "expected_skill": null},
+  {"query": "How do I draw a rotated rectangle on an HTML5 canvas 2D context?", "expected_skill": null}
+]

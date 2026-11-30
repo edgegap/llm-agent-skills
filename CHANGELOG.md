@@ -2,6 +2,13 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.50.0 (unreleased)
+
+A skill for games written by Grok (grok.com), from [netcode-sample-grok-crown-keeper](https://github.com/edgegap/netcode-sample-grok-crown-keeper). Verified on Edgegap on 2026-11-30: Grok (free account, model picker on Fast) wrote Crown Keeper from one prompt as one HTML code block that played in its Preview pane and already met the four server requirements; Copy code gave the exact file; the split script copied the rules out with no edits; GitHub Actions built the image; two browser tabs played one match with two bots on a direct deployment (`?server=`), two headless players played a full match on a second deployment, and each stopped itself after the match.
+
+- `edgegap-grok` 0.1.0: SKILL.md (sign-in, the prompt, Copy code, checks, page and server changes, direct path, optional matchmaker, changing the game later), `references/prompts.md`, `references/crown-keeper.md`, `assets/server-game.js`, `assets/page-online.js`. It shares the split script with `edgegap-chat-canvas` and the server, client, CI and test templates with `edgegap-threejs`.
+- Routing: `edgegap` 0.50.0, `edgegap-chat-canvas` 0.3.3, `edgegap-vibe-coded` 0.1.11 (Grok games go to `edgegap-grok`), `edgegap-samples` 0.1.16 (catalog), new `evals/grok-routing-eval.json`.
+
 ## 0.49.0 (unreleased)
 
 Fixes from the 2026-11-27 end-to-end review of every public Edgegap sample: each repo was followed from its README to a deployment on Edgegap, and the skills were compared with what ran (#78-#86).
