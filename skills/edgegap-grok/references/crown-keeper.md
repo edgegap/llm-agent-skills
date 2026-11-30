@@ -55,3 +55,8 @@ in the page. The world is under 1 KB of JSON.
 - Headless check on a second deployment: `SERVER_URL=wss://<fqdn>:<port> node tests/local-match.mjs`
   printed `result: Zed (bot) keeps the crown!` and `PASS`; logs showed `match over`, `phase over
   (8s)`, then the deployment went to TERMINATING by itself about 20 s after the match.
+- Matchmaker: profile `crown-keeper` added to the free-tier matchmaker shared with the other
+  chat-game samples (24 profiles). `tests/e2e.mjs crown-keeper 2`: SEARCHING at 2 s, MATCH_FOUND at
+  13 s, HOST_ASSIGNED at 15 s, a full match, self-stop 11 s after it, PASS. Two browser tabs with
+  `?autoplay=1` were matched onto one deployment (`2 ticket(s)`, both joined, two bots); after both
+  left, the match ended and the deployment stopped itself.
