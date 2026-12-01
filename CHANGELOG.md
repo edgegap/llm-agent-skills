@@ -4,6 +4,7 @@ Each skill also carries its own `metadata.version` in its frontmatter, and the `
 
 ## 0.50.1 (unreleased)
 
+- README: Grok Build install (`grok plugin install edgegap/llm-agent-skills --trust`, `grok plugin enable edgegap`, `grok mcp login edgegap`), checked on 2026-11-30 with Grok Build 1.0.96: 33 skills loaded, OAuth sign-in, a live read-only tool call.
 - `edgegap-grok` 0.1.1: the matchmaker path is verified with Crown Keeper on 2026-11-30 (end-to-end test PASS, HOST_ASSIGNED at 15 s, self-stop 11 s after the match; two browser tabs with Find match on one deployment). Phase 3 adds how to add a profile to a shared matchmaker. `edgegap` 0.50.1 (pack version).
 
 ## 0.50.0 (unreleased)
