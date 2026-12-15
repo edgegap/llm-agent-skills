@@ -2,7 +2,7 @@
 name: edgegap-playfab
 description: 'PlayFab + Edgegap: keep PlayFab for players, login and Matchmaking, and run each match on its own Edgegap dedicated server near the players, started by PlayFab Azure Functions (CloudScript using Azure Functions), end to end. Load this before using any Edgegap MCP tool on a project that uses PlayFab for matchmaking (a PlayFab title ID, playfabapi.com, PlayFabMultiplayerAPI, CreateMatchmakingTicket) or is leaving PlayFab Multiplayer Servers (MPS, GSDK). Verified on Edgegap with a Unity FishNet game: match_found rule, StartEdgegapDeployment (POST /v2/deployments near the players), ready webhook, server address in player read-only data. Ships the Azure Functions, setup scripts, a dependency-free Unity client, server self-stop, and fixes for PlayFab pitfalls (new titles block LoginWithCustomID player creation, legacy CloudScript, ticket polling limits). Use for "PlayFab matchmaking with Edgegap servers", "replace PlayFab Multiplayer Servers", "PlayFab CloudScript Edgegap bridge", or debugging one.'
 metadata:
-  version: "0.3.6"
+  version: "0.4.0"
 ---
 
 # Edgegap for PlayFab games: PlayFab matches players, Edgegap runs the match
@@ -30,7 +30,7 @@ Why this shape, so you can defend it:
 
 ## How to work
 
-- **Be the engineer.** Read the project, write the code, run Unity/engine builds, Docker, `az`, Node and the Edgegap MCP tools, and read the logs. Hand the developer only account steps: PlayFab Game Manager clicks (the title setting, the rule), the secret key and Edgegap token into a local env file, `az login`, `docker login`, and playtesting.
+- **Be the engineer.** Read the project, write the code, run Unity/engine builds, Docker, `az`, Node and the Edgegap MCP tools, and read the logs. Hand the developer only account steps: PlayFab Game Manager clicks (the title setting, the rule), the secret key and Edgegap token into a local env file, `az login`, and playtesting.
 - **One layer at a time:** server runs locally → image → one direct Edgegap deployment → PlayFab queue → functions → chain test → clients → rule → end to end. Each phase has a check.
 - **Secrets** (full rules: [the edgegap skill's agent rules](../edgegap/references/agent-rules.md)): the PlayFab secret key and the Edgegap API token go into a git-ignored env file the developer writes, and from there straight into app settings (`assets/scripts/deploy-functions.sh` does this without printing them). They never go into the client, the server image, git or chat. Function keys are secrets too: they appear in URLs, so don't paste those URLs into chat or commit them.
 - **Money.** Ask before deploying. Every PlayFab match starts a deployment. Free tier allows one deployment at a time, and Azure resources live in the developer's subscription: create one resource group so it can be deleted in one go.
@@ -57,7 +57,7 @@ Read `references/game-server.md`.
 
 ## Phase 2: Image, app version, one direct deployment
 
-1. Unity: copy `assets/docker/.dockerignore` to the project root, then the plugin's **Containerize with Docker** → **Upload image and Create app version** builds, pushes and opens the dashboard version form (the command-line equivalents are in the edgegap-ngo skill, deploy reference §3). Other engines: a Dockerfile from `edgegap-containerize`, `docker build --platform linux/amd64`, the developer runs `docker login registry.edgegap.com`, push a fresh tag (UTC timestamp `YYYYMMDD-HHMM`, also the app version name).
+1. Unity: copy `assets/docker/.dockerignore` to the project root, then the plugin's **Containerize with Docker** → **Upload image and Create app version** builds, pushes and opens the dashboard version form (the command-line equivalents are in the edgegap-ngo skill, deploy reference §3). Other engines: a Dockerfile from `edgegap-containerize`, `docker build --platform linux/amd64`, log in with the short-lived login from `edgegap_get_registry_credentials`, push a fresh tag (UTC timestamp `YYYYMMDD-HHMM`, also the app version name).
 2. `edgegap_create_app` + `edgegap_create_app_version`: name the game port **`gameport`** (the functions look it up by that name), with its protocol (UDP for most netcodes). 0.5 vCPU / 1 GB, max duration 60. No env vars. No registry login: the tool sends `registry_profile: "Edgegap"`; check `registry_credentials_set: true` with `edgegap_list_app_versions`. To ship a new image later, create a new version or `edgegap_update_app_version` to the new tag.
 3. `edgegap_deploy` near the developer, `edgegap_wait_for_deployment`, read the logs, connect one client by hand, `edgegap_stop_deployment`.
 

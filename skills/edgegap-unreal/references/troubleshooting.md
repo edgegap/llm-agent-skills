@@ -24,7 +24,7 @@ Every row below happened in a real run. Engine and compiler problems are in `eng
 | `docker stop` takes 10 s (killed) | A shell script is PID 1 and swallows SIGTERM. | `CMD` runs the server binary directly, exec form. |
 | Image is 2 GB+ | `.debug`/`.sym` files copied. | Exclude them in `.dockerignore`. |
 | Git Bash: `exec: "C:/Program Files/Git/app/…": no such file` | MSYS path conversion. | `MSYS_NO_PATHCONV=1 docker run …`. |
-| Push fails 401 | Registry login expired or wrong account. | Developer re-runs `docker login registry.edgegap.com`. |
+| Push fails 401 | Registry login expired (24 hours after it was issued), deleted, or for another organization. | Get a new one with `edgegap_get_registry_credentials` and log in again. |
 
 ## Edgegap deployment
 

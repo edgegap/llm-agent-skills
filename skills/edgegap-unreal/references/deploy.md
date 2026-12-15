@@ -60,10 +60,11 @@ From Git Bash on Windows, prefix `docker run` commands that pass a container pat
 
 ## 4. Registry push
 
-- The developer runs `docker login registry.edgegap.com` with the username and token from the dashboard **Container Registry** page (or you use `edgegap_get_registry_credentials` when it returns them). Never put that token in files.
-- The registry project name is on the same page; images are `registry.edgegap.com/<registry-project>/<image>:<tag>`.
+- `edgegap_get_registry_credentials` (`image_name`, `tag`, a `label` naming your session) issues a login that works for 24 hours and gives the exact `docker login` (token through `--password-stdin` from `EDGEGAP_REGISTRY_TOKEN`) and `docker push` commands; `edgegap_create_registry` first if it says there is none. Never put that token in files. Details, and what older MCP servers answer: [the edgegap skill's agent rules](../../edgegap/references/agent-rules.md).
+- It also returns the registry project; images are `registry.edgegap.com/<registry-project>/<image>:<tag>`.
+- An Unreal image takes a while to push: a login expires 24 hours after it was issued, so get a fresh one for each push rather than reusing yesterday's.
 - **A new tag for every build**, with a new app version pointing at it: a UTC timestamp `YYYYMMDD-HHMM` (e.g. `20261022-1430`, from `date -u +%Y%m%d-%H%M`), the same string for the image tag and the app version name, so anyone can see when the server was last updated. Don't re-push a tag a version already uses: a host that already pulled that tag may keep running its cached image, and you can't tell which build ran.
-- `edgegap_list_registry_tags` with the image name only (no project prefix) confirms the push.
+- `edgegap_list_registry_tags` with the image name only (no project prefix) confirms the push. Then delete the login with `edgegap_delete_registry_credentials` and its `credentials_id`.
 
 ## 5. App and app version
 

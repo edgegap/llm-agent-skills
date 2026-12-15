@@ -2,7 +2,7 @@
 name: edgegap-godot
 description: 'Godot 4 + Edgegap: take a Godot multiplayer game (MultiplayerAPI, @rpc, ENetMultiplayerPeer, WebSocketMultiplayerPeer, MultiplayerSpawner, netfox) to dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on a Godot project (project.godot, .gd, .tscn, export_presets.cfg). It has tested GDScript templates (a server lifecycle autoload that waits for the matched players and stops its own deployment, a matchmaker client and Find Match button), the Edgegap Godot plugin build (export, image, push from the editor), app version ports (UDP for ENet, WS + TLS Upgrade for web and wss), matchmaker config, and fixes for Godot pitfalls: empty server logs, export allowlists that drop new scripts, join validation that silently blocks matched players. Use when a Godot dev wants online play: "host my Godot game", "nobody should host", "Find Match button", "Godot web multiplayer", or is debugging Godot deployments, ports or matchmaking on Edgegap.'
 metadata:
-  version: "0.2.9"
+  version: "0.3.0"
 ---
 
 # Edgegap for Godot 4: dedicated servers + matchmaking
@@ -66,7 +66,7 @@ The developer clicks through the dock; you only fix what it reports (`references
 3. **Deploy locally** with **Docker run parameters** `-p <PORT>:<PORT>/udp` (ENet) or `-p <PORT>:<PORT>` (WebSocket): two clients connect and `docker logs` shows the `EDGEGAP` lines.
 4. **Upload** with the application name: it pushes to the Edgegap registry and opens the dashboard's new-version page. Create the version yourself in Phase 4 instead, with the right ports.
 
-No editor at hand (CI, or the developer wants you to do it): the same build is two commands (`references/deploy.md` §2), plus `docker login` and `docker push`.
+No editor at hand (CI, or the developer wants you to do it): the same build is two commands (`references/deploy.md` §2), plus a push with the short-lived login from `edgegap_get_registry_credentials` (§3).
 
 ✅ Check: `edgegap_list_registry_tags` shows the tag.
 

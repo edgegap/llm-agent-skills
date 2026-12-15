@@ -9,6 +9,10 @@ scripts/spec-pin.txt. The specs themselves are not copied into this repository: 
 examples contain token-shaped values, and the plugin must not ship anything that looks like
 a secret. When the published spec changes, re-read the changed operations, fix the skills,
 bump their metadata.version, then move the pin.
+
+Every OpenAPI file at the top of that repository is followed, whatever its name: a spec
+file that is added or removed is reported as drift with its whole content, so a new API
+version is read before the pin moves.
 """
 import argparse
 import difflib
@@ -20,13 +24,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PIN = ROOT / "scripts" / "spec-pin.txt"
 REPO = "edgegap/openapi-specification"
-FILES = ["edgegap-v1-openapi.yaml", "edgegap-v2-openapi.yaml"]
+
 
 
 def get(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": "llm-agent-skills-spec-check"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read().decode("utf-8").replace("\r\n", "\n")
+
+
+def spec_files(ref: str) -> set[str]:
+    """The OpenAPI files at the top of the spec repository at a commit."""
+    listing = json.loads(get(f"https://api.github.com/repos/{REPO}/contents?ref={ref}"))
+    return {
+        entry["name"]
+        for entry in listing
+        if entry["type"] == "file" and "openapi" in entry["name"].lower()
+        and entry["name"].endswith((".yaml", ".yml", ".json"))
+    }
 
 
 def main() -> int:
@@ -45,9 +60,15 @@ def main() -> int:
         return 0
 
     changed = False
-    for name in FILES:
+    old_files, new_files = spec_files(pinned), spec_files(head)
+    for name in sorted(old_files | new_files):
         raw = f"https://raw.githubusercontent.com/{REPO}/{{}}/{name}"
-        old, new = get(raw.format(pinned)), get(raw.format(head))
+        old = get(raw.format(pinned)) if name in old_files else ""
+        new = get(raw.format(head)) if name in new_files else ""
+        if name not in old_files:
+            print(f"NEW SPEC: {name} was added at {head[:12]}")
+        elif name not in new_files:
+            print(f"REMOVED SPEC: {name} is gone at {head[:12]}")
         if old == new:
             print(f"OK: {name} unchanged")
             continue

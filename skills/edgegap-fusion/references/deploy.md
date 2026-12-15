@@ -33,7 +33,7 @@ This builds `br200-edgegap:local` for `linux/amd64` from `edgegap/Dockerfile`, w
 scripts/package.sh registry.edgegap.com/<project>/br200
 ```
 
-Without a tag argument the script uses the UTC time, `YYYYMMDD-HHMM` (e.g. `20261022-1430`). Use a new tag per build and the same string as the app version name, so anyone can see when the server was last updated. The developer logs in first (`docker login registry.edgegap.com`) with the Container Registry credentials from the dashboard.
+Without a tag argument the script uses the UTC time, `YYYYMMDD-HHMM` (e.g. `20261022-1430`). Use a new tag per build and the same string as the app version name, so anyone can see when the server was last updated. Log in first with `edgegap_get_registry_credentials` (`image_name` `br200`, the tag, a `label` naming your session): a login that works for 24 hours, with the exact `docker login` command. After `edgegap_list_registry_tags` shows the tag, delete it with `edgegap_delete_registry_credentials` and its `credentials_id`. Details, and what older MCP servers answer: [the edgegap skill's agent rules](../../edgegap/references/agent-rules.md).
 
 ## 4. Local test
 

@@ -18,7 +18,7 @@ docker run --rm -p 7777:7777 registry.edgegap.com/<project>/<image>:<tag>    # l
 docker push registry.edgegap.com/<project>/<image>:<tag>
 ```
 
-The developer runs `docker login registry.edgegap.com` with the Container Registry credentials from the dashboard (`edgegap_get_registry_credentials` can't return them with Edgegap sign-in or a regular API token; `docker` may already be logged in from an earlier project, so check before asking). Tag with a UTC timestamp `YYYYMMDD-HHMM` (e.g. `20261022-1430`, from `date -u +%Y%m%d-%H%M`), the same string as the app version name, so anyone can see when the server was last updated. Never `latest`. `edgegap_list_registry_tags` confirms the push.
+Log in with `edgegap_get_registry_credentials` (`image_name`, `tag`, a `label` naming your session): it issues a login that works for 24 hours and gives the exact `docker login` and `docker push` commands; `edgegap_create_registry` first if it says there is none. Details, and what older MCP servers answer: [the edgegap skill's agent rules](../../edgegap/references/agent-rules.md). Tag with a UTC timestamp `YYYYMMDD-HHMM` (e.g. `20261022-1430`, from `date -u +%Y%m%d-%H%M`), the same string as the app version name, so anyone can see when the server was last updated. Never `latest`. `edgegap_list_registry_tags` confirms the push; then delete the login with `edgegap_delete_registry_credentials` and its `credentials_id`.
 
 ## 2. App versions
 

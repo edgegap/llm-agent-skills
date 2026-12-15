@@ -51,9 +51,9 @@ docker run --rm -p 7777:7777/udp --env-file "<plugin>/Editor/EdgegapMock.env" re
 ```
 Tags: never `latest`, never reuse a tag (Edgegap caches by tag). Use a UTC timestamp `YYYYMMDD-HHMM` (`date -u +%Y%m%d-%H%M`), the same string for the image tag and the app version name.
 
-**Push:** the plugin's **Upload image and Create app version** logs in to the registry with the plugin's own credentials and pushes. From the command line the developer runs `docker login registry.edgegap.com -u '<username>'` (Container Registry page), then you `docker push`. Confirm with `edgegap_list_registry_tags` (image name only). `edgegap_get_registry_credentials` hands credentials only to plugin quick-start tokens: with Edgegap sign-in or a normal API token it returns `status: "manual_steps_required"`, which is expected. Don't call it again.
+**Push:** the plugin's **Upload image and Create app version** logs in to the registry with the plugin's own credentials and pushes. From the command line, `edgegap_get_registry_credentials` (`image_name`, `tag`, a `label` naming your session) issues a login that works for 24 hours with the exact `docker login` and `docker push` commands (`edgegap_create_registry` first if it says there is none). Confirm with `edgegap_list_registry_tags` (image name only), then delete the login with `edgegap_delete_registry_credentials` and its `credentials_id`. Details, and what older MCP servers answer: [the edgegap skill's agent rules](../../edgegap/references/agent-rules.md).
 
-To push without the plugin, the developer runs `docker login` once (above). Building and pushing yourself, add `assets/unity/Editor/EdgegapPluginBuild.cs` to `Assets/Edgegap/Editor/` for §2.
+Building and pushing yourself, add `assets/unity/Editor/EdgegapPluginBuild.cs` to `Assets/Edgegap/Editor/` for §2.
 
 ## 4. App and app version
 

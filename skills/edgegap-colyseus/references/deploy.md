@@ -5,9 +5,11 @@
 ```bash
 cd server
 docker build --platform linux/amd64 -t registry.edgegap.com/<project>/<game>:<tag> .
-docker login registry.edgegap.com          # the developer runs this: registry username and token from the dashboard's Container Registry page
+printf '%s' "$EDGEGAP_REGISTRY_TOKEN" | docker login registry.edgegap.com -u '<username>' --password-stdin   # the login from edgegap_get_registry_credentials
 docker push registry.edgegap.com/<project>/<game>:<tag>
 ```
+
+`edgegap_get_registry_credentials` (`image_name`, `tag`, a `label` naming your session) issues that login for 24 hours, with the username and project; `edgegap_create_registry` first if it says there is none. After `edgegap_list_registry_tags` shows the tag, delete the login with `edgegap_delete_registry_credentials` and its `credentials_id`. Details, and what older MCP servers answer: [the edgegap skill's agent rules](../../edgegap/references/agent-rules.md).
 
 Use a new tag for every build, never `latest`: app versions point at a tag, and reusing one makes deployments unreproducible. Tag with a UTC timestamp `YYYYMMDD-HHMM` (e.g. `20261022-1430`, from `date -u +%Y%m%d-%H%M`), the same string for the image tag and the app version name, so anyone can see when the server was last updated. `--platform linux/amd64` matters on Apple Silicon and ARM machines; Edgegap runs amd64.
 
