@@ -1,0 +1,66 @@
+[
+  {
+    "query": "Our survival game runs persistent Edgegap servers. Players should see a list of servers with their map and player count and pick one to join. How do we set that up?",
+    "expected_skill": "edgegap-server-browser"
+  },
+  {
+    "query": "I want a server list in my Unity game: each Edgegap server shows its mode and free slots, and the player clicks one to join.",
+    "expected_skill": "edgegap-server-browser"
+  },
+  {
+    "query": "How do I reserve seats for a party of three on a specific Edgegap server before they connect, so nobody takes their spots?",
+    "expected_skill": "edgegap-server-browser"
+  },
+  {
+    "query": "We always want 5 empty lobby servers ready on Edgegap so players never wait for one to boot. What's the way to keep servers warm?",
+    "expected_skill": "edgegap-server-browser"
+  },
+  {
+    "query": "My game servers show up in the Edgegap server browser for a minute and then disappear even though they're still running. Why?",
+    "expected_skill": "edgegap-server-browser"
+  },
+  {
+    "query": "Players should filter the server list by game mode and region, and only see servers with at least two free seats. We host on Edgegap.",
+    "expected_skill": "edgegap-server-browser"
+  },
+  {
+    "query": "Set up an Edgegap server browser for my Godot game with the MCP and give me the client token.",
+    "expected_skill": "edgegap-server-browser"
+  },
+  {
+    "query": "Our always-on co-op worlds on Edgegap need a lobby screen listing the running worlds so friends can drop into one.",
+    "expected_skill": "edgegap-server-browser"
+  },
+  {
+    "query": "Players press Play and should be grouped 4v4 by skill on an Edgegap server near them.",
+    "expected_skill": "edgegap-matchmaking"
+  },
+  {
+    "query": "When someone leaves our 5v5 match, the matchmaker should send a new player to the same running server.",
+    "expected_skill": "edgegap-matchmaking"
+  },
+  {
+    "query": "Write the backend endpoint that starts an Edgegap deployment for a lobby and returns its address.",
+    "expected_skill": "edgegap-deployments-api"
+  },
+  {
+    "query": "Host/client game, players join by code, no dedicated server: what does Edgegap offer?",
+    "expected_skill": "edgegap-relays"
+  },
+  {
+    "query": "How do I build a scrolling list UI with sortable columns in Unity UI Toolkit?",
+    "expected_skill": null
+  },
+  {
+    "query": "What's a good way to show ping next to each entry in a list in my Godot menu?",
+    "expected_skill": null
+  },
+  {
+    "query": "Explain how Steam's server browser filters work in the Steamworks SDK.",
+    "expected_skill": null
+  },
+  {
+    "query": "How do I paginate a REST API with cursors in TypeScript?",
+    "expected_skill": null
+  }
+]

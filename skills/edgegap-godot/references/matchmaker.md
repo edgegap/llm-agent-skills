@@ -28,11 +28,11 @@ Start from `assets/matchmaker/casual.json`:
 - **Web exports**: `allowed_cors_origins` with every origin that serves the build, exact scheme + host + port, no path (e.g. `http://localhost:8060`, `https://<user>.itch.io`, `https://html-classic.itch.zone`). Without it the browser blocks every ticket call and the game only sees `HTTPRequest` result errors (code 0).
 - Desktop-only games can add a `latencies` rule for better placement; the client must then send a `latencies` attribute (beacon pings), which the templates don't do. Never for web clients.
 
-`edgegap_build_matchmaker_config` generates configs too (pass `allowed_cors_origins` for web). Save as `matchmaker-config.json` in the project root and give the developer its **full path** when they upload it; machines with several Edgegap samples have several files with that name, and uploading the wrong one points the matchmaker at another game.
+Save as `matchmaker-config.json` in the project root and give the developer its **full path** when they upload it; machines with several Edgegap samples have several files with that name, and uploading the wrong one points the matchmaker at another game.
 
 ## 3. Creating the matchmaker in the dashboard
 
-No API for this step. Guide the developer:
+With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first). Otherwise guide the developer:
 1. https://app.edgegap.com/matchmaker-management-v2/matchmakers/list → **Create Matchmaker** → name → upload the file.
 2. `The application configuration is not valid for profile X`: app name or version doesn't match an active version. `Docker image ... is not cached` is a warning only on the free tier.
 3. **Create and Start**. When ONLINE, copy the **API URL** and **Auth Token** (client-safe, no account access).
@@ -56,7 +56,7 @@ Validating joiners: `godot.md` §8.
 
 ## 6. Expansion stages, lone tickets and testing
 
-A profile with `min_team_size < max_team_size` already allows **partial** matches (at least `min_team_size`, fewer than `max_team_size`): it needs no expansion stage for that. The matchmaker fills a match up to `max_team_size` when it can, and otherwise makes the partial match by the time the tickets reach `ticket_expiration_period`. So keep that period short (`30s`, the template's value) instead of adding an expansion: expansions cost the matchmaker a lot of performance. Measured on matchmaker 3.3.2 (2026-10-19, `min 2 / max 8`, no expansion): with a 5-minute expiration, two tickets stayed `SEARCHING` and matched exactly at expiry, which is why the templates expire tickets after 30 s. Use expansions only to relax a rule over time (a lower `min_team_size` for solo play, wider latency or skill), never just to get partial matches. With `edgegap_build_matchmaker_config`, leave `expansions` out unless a rule should relax over time. In the Godot sample, matching took about 20 s per cycle.
+A profile with `min_team_size < max_team_size` already allows **partial** matches (at least `min_team_size`, fewer than `max_team_size`): it needs no expansion stage for that. The matchmaker fills a match up to `max_team_size` when it can, and otherwise makes the partial match by the time the tickets reach `ticket_expiration_period`. So keep that period short (`30s`, the template's value) instead of adding an expansion: expansions cost the matchmaker a lot of performance. Measured on matchmaker 3.3.2 (2026-10-19, `min 2 / max 8`, no expansion): with a 5-minute expiration, two tickets stayed `SEARCHING` and matched exactly at expiry, which is why the templates expire tickets after 30 s. Use expansions only to relax a rule over time (a lower `min_team_size` for solo play, wider latency or skill), never just to get partial matches. In the Godot sample, matching took about 20 s per cycle.
 
 Test with **two clients** (`EDGEGAP_FIND_MATCH=1` on both): a lone ticket may only get a server near its expiry (30 s with the template) on the free tier.
 

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Edgegap server browser"
+  short_description: "Server lists, seat reservations, scaling policies"
+  default_prompt: "Use $edgegap-server-browser to let players browse and join this game's servers."
+policy:
+  allow_implicit_invocation: true

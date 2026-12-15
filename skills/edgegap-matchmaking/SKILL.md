@@ -2,7 +2,7 @@
 name: edgegap-matchmaking
 description: 'Design matchmaking for a game hosted on Edgegap, any engine: choose between Edgegap''s hosted matchmaker, your own allocator on the Deploy API, or a matchmaker you already use (Unity Matchmaker, Nakama, PlayFab, EOS or Steam lobbies, Pragma, AccelByte, Open Match); design the profile (teams, parties, skill, modes, expansions, queue times); place servers near players (ping beacons, player IPs, region and hub pickers); and add backfill (join in progress, replacing leavers, server-owned backfill tickets). Use for "players wait too long", "EU players land on US servers", "let players join a running match", "replace a player who left", "parties in a 4v4 queue", "skill-based matchmaking", "which matchmaker should we use", "leaving Multiplay or GameLift FlexMatch", or matchmaker config questions not tied to one engine''s client code. Engine skills (edgegap-unity, -ngo, -fishnet, -purrnet, -godot, -unreal, -threejs) own their Find Match client code; edgegap-nakama and edgegap-playfab own those integrations.'
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
 ---
 
 # Matchmaking for games on Edgegap
@@ -21,7 +21,7 @@ Read the project before asking. A matchmaker already in the code (a Nakama modul
 | The game already uses Nakama | Nakama's matchmaker + the Edgegap Fleet Manager for Nakama | `edgegap-nakama` |
 | The game already uses PlayFab Matchmaking | PlayFab queue (allocation off) + Azure Functions that deploy | `edgegap-playfab` |
 | Unity Matchmaker (UGS), EOS or Steam lobbies, Pragma, AccelByte, Open Match, a custom queue | that matchmaker forms the match; a backend allocator calls the Deploy API | [references/third-party.md](references/third-party.md), then `edgegap-deployments-api` |
-| Players browse and pick a server, or servers are persistent | not matchmaking: Edgegap's Server Browser | https://docs.edgegap.com/learn/server-browser |
+| Players browse and pick a server, or servers are persistent | not matchmaking: Edgegap's Server Browser | `edgegap-server-browser` |
 | Host/client game the developer won't move to a dedicated server | lobby + relay, not this skill | `edgegap` (relays) |
 
 Why prefer the hosted matchmaker when nothing exists: it removes the backend that would otherwise hold the Edgegap API token, it already handles placement, retries and the address hand-off, and its Auth Token is designed to ship in clients. Keep a third-party matchmaker when the game depends on what it adds (accounts, parties, social, cross-play rules); replacing it is a bigger project than hosting.
@@ -67,10 +67,11 @@ A backfill is a ticket owned by a running server. It carries the server's addres
 
 ## Step 5: ship the config
 
-1. Generate the base config with `edgegap_build_matchmaker_config` (it checks the app version exists and has ports), then add rules it doesn't produce (skill, modes, `backfill_group_size`) by hand. Validate the JSON (`python -m json.tool`).
-2. The developer creates the matchmaker in the dashboard (no API for this): **Matchmaker → Create Matchmaker**, upload the file, **Create and Start**, then copy the API URL and Auth Token into the client config. Free tier: one deployment at a time, and the matchmaker stops 3 hours after each start.
-3. Editing a running matchmaker's rules is a quick reload that drops all tickets. Changing the matchmaker `version` or the app version a profile points at needs **Stop → Edit → Start**; forgetting it after a new build keeps deploying the old build.
-4. Test with two clients, not one. A lone ticket can only form a partial match, and only if the profile allows it.
+1. Start from a config. The pack's assets (`assets/configs/` here, and the matchmaker assets of the engine skills) were tested on Edgegap: prefer one that fits. Otherwise `edgegap_list_matchmaker_templates` lists Edgegap's templates, each with its `service_version` and the placeholders to fill; set `ticket_expiration_period` to `30s` in them, as the agent rules ask. Add the rules the game needs (skill, modes, `backfill_group_size`) by hand. Through the MCP, the version is the `service_version` argument: a top-level `version` in the config is ignored, with a warning.
+2. Check it with `edgegap_create_matchmaker` and `dry_run: true`. Edgegap validates the config (every profile must point at an existing, active app version) and returns its warnings; nothing is created.
+3. Ask first, then create and start it: `edgegap_create_matchmaker` (created stopped), `edgegap_start_matchmaker`, `edgegap_get_matchmaker` until it is `running`, then `edgegap_get_matchmaker_access` for the API URL and Auth Token the clients need. Free tier: one deployment at a time, and the matchmaker stops 3 hours after each start (`auto_stop_at`). Without the MCP, the developer does it in the dashboard: **Matchmaker → Create Matchmaker**, upload the file, **Create and Start**, then copy the API URL and Auth Token.
+4. Changing the rules, or the app version a profile points at after a new build: `edgegap_restart_matchmaker` with the new configuration. Restarting drops every ticket, group and backfill, so ask first; without `confirm: true` it only previews. Changing the matchmaker's `service_version` needs `edgegap_stop_matchmaker`, `edgegap_update_matchmaker`, then `edgegap_start_matchmaker`. Forgetting the app version after a new build keeps deploying the old build.
+5. Test with two clients, not one. A lone ticket can only form a partial match, and only if the profile allows it.
 
 Matchmaker version: the pack's templates were verified on `3.3.2`. Edgegap's release notes list `3.3.3` (stability under sustained rate limits, players reliably returned to queue when every deployment retry fails) with no config changes; it is a safe upgrade through Stop → Edit → Start.
 

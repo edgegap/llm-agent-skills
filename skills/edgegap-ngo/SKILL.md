@@ -2,7 +2,7 @@
 name: edgegap-ngo
 description: 'Netcode for GameObjects (NGO) + Edgegap: take a Unity game built on NGO to dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on an NGO project (com.unity.netcode.gameobjects, NetworkManager, UnityTransport, StartHost, ConnectionManager, Boss Room). It has NGO C# templates verified on Edgegap, no scene edits (server start and self-stop, Find Match panel, settings asset), a Boss Room adapter, the Edgegap Unity plugin for build, image, push and deploy, port 7777 UDP app version, matchmaker config, and fixes for NGO pitfalls: host-only logic, connection payloads and approval, UnityTransport needing an IP, client-only code on the server, Relay leftovers. Use when an NGO dev wants online play: "host my NGO game", "nobody should host", "replace Unity Relay or Multiplay", "Boss Room on Edgegap", "Find Match button", or debugs NGO deployments, ports or matchmaking. Mirror or WebGL-first games: edgegap-unity. FishNet: edgegap-fishnet. PurrNet: edgegap-purrnet.'
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Edgegap for Netcode for GameObjects: dedicated servers + matchmaking
@@ -72,8 +72,8 @@ No Editor (CI, or you run it): the same steps from the command line in `referenc
 ## Phase 5: Matchmaker
 
 Read `references/matchmaker.md`.
-1. `assets/matchmaker/casual.json` with the app name and version, or `edgegap_build_matchmaker_config`. Keep `ticket_expiration_period` at `30s` and **no expansion stage**: `min_team_size` < `max_team_size` already gives partial matches, and expansions cost the matchmaker a lot of performance. Save as `matchmaker-config.json` in the project root and give the developer its full path to upload.
-2. Dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
+1. `assets/matchmaker/casual.json` with the app name and version. Keep `ticket_expiration_period` at `30s` and **no expansion stage**: `min_team_size` < `max_team_size` already gives partial matches, and expansions cost the matchmaker a lot of performance. Save as `matchmaker-config.json` in the project root and give the developer its full path to upload.
+2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Otherwise the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
 3. `GET <API URL>/monitor` with the token answers `HEALTHY`.
 
 ## Phase 6: Client integration
