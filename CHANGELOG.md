@@ -2,6 +2,23 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.51.0 (unreleased)
+
+Four skills move, unchanged, into the skill that covers them, as `guides/<name>/GUIDE.md` with their `references/` and `assets/`: 33 skills become 29. No guidance was removed.
+
+| Was | Now |
+|---|---|
+| `edgegap-server-design`, `edgegap-local-testing` | `edgegap-containerize` 0.3.0: `guides/server-design`, `guides/local-testing` |
+| `edgegap-fusion-simplefps` | `edgegap-fusion` 0.3.0: `guides/simplefps` |
+| `edgegap-eos-voice` | `edgegap-unreal` 0.5.0: `guides/eos-voice` |
+
+- Each target skill has a "Guides in this skill" section, and its description names what the guides cover (server design, local tests, Simple FPS, EOS Voice).
+- Every mention and link in the pack points to the new paths; routing evals keep their prompts and expect the target skill.
+- The Edgegap MCP resolves the old names to the guides (`edgegap_get_skill`, `edgegap-skill://` URIs).
+- Routing evals for these four (2026-12-15, `claude -p`, Opus 5.5, 3 runs): `routing-eval.json` + both Fusion evals 263/291 against 262/291 before. One prompt that names only EOS voice room tokens (no Unreal, no Edgegap) loaded no skill in 3 of 3 runs, where `edgegap-eos-voice` loaded before; the other voice and Unreal prompts load `edgegap-unreal` 3 of 3.
+- Why only four: merging the AI-tool skills (chat-canvas, Grok, fal, Manus) into `edgegap-vibe-coded` and HTML5/WebAssembly into `edgegap-threejs` was tried and measured on 2026-12-15 with the routing evals (`claude -p`, Opus 5.5): the right skill loaded 81% of the time against 95% with separate skills (3 runs of 99 prompts), and it still lost with Claude Code's skill listing cut to 8,000 characters. Those skills stay separate.
+- Patch bumps for wording that named the moved skills: `edgegap-browser-wasm` 0.1.3, `edgegap-cocos` 0.1.5, `edgegap-colyseus` 0.4.5, `edgegap-godot` 0.2.9, `edgegap-launch` 0.3.3, `edgegap-manus` 0.2.7, `edgegap-nakama` 0.3.2, `edgegap-samples` 0.1.17, `edgegap-threejs` 0.3.12, `edgegap-vibe-coded` 0.1.12. `edgegap` 0.51.0 (pack version).
+
 ## 0.50.1 (unreleased)
 
 - README: Grok Build install (`grok plugin install edgegap/llm-agent-skills --trust`, `grok plugin enable edgegap`, `grok mcp login edgegap`), checked on 2026-11-30 with Grok Build 1.0.96: 33 skills loaded, OAuth sign-in, a live read-only tool call.

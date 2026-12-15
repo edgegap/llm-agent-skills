@@ -12,7 +12,7 @@ Last commit on each repo's default branch, checked 2026-11-16. **Current** = upd
 | [netcode-game-sample-webgl-mirror-tanks](https://github.com/edgegap/netcode-game-sample-webgl-mirror-tanks) | Mirror, WebGL client, matchmaker | 2026-11-09 | Current | `edgegap-unity` |
 | [netcode-game-sample-unity-dots-ecs-mobile-megacity-metro](https://github.com/edgegap/netcode-game-sample-unity-dots-ecs-mobile-megacity-metro) (fork) | Netcode for Entities, mobile, matchmaker with backfill | 2026-11-09 | Current | `edgegap-matchmaking` |
 | [netcode-game-sample-photon-fusion2-battleroyale-200](https://github.com/edgegap/netcode-game-sample-photon-fusion2-battleroyale-200) | Photon Fusion 2 (BR200 kit, Edgegap files only) | 2026-11-09 | Current | `edgegap-fusion` |
-| [netcode-game-sample-photon-fusion2-simple-fps](https://github.com/edgegap/netcode-game-sample-photon-fusion2-simple-fps) | Photon Fusion 2 (Simple FPS kit, Edgegap files only) | 2026-11-04 | Current | `edgegap-fusion-simplefps` |
+| [netcode-game-sample-photon-fusion2-simple-fps](https://github.com/edgegap/netcode-game-sample-photon-fusion2-simple-fps) | Photon Fusion 2 (Simple FPS kit, Edgegap files only) | 2026-11-04 | Current | `edgegap-fusion` (Simple FPS guide) |
 | [backend-game-sample-unity-playfab-matchmaker-fishnet-spaceedge](https://github.com/edgegap/backend-game-sample-unity-playfab-matchmaker-fishnet-spaceedge) | FishNet + PlayFab Matchmaking + Azure Functions | 2026-11-09 | Current | `edgegap-playfab` |
 | [backend-game-sample-unity-mirror-playfab-mps](https://github.com/edgegap/backend-game-sample-unity-mirror-playfab-mps) (fork) | Mirror, PlayFab Multiplayer Servers samples moved to Edgegap (on `main`) | 2026-11-27 | Current | `edgegap-playfab` |
 | [backend-nakama-unity-template-model](https://github.com/edgegap/backend-nakama-unity-template-model) | Unity + Nakama | 2026-03-26 | Dated | `edgegap-nakama` |
@@ -28,7 +28,7 @@ Last commit on each repo's default branch, checked 2026-11-16. **Current** = upd
 | Repo | Stack | Last commit | Status | Skill |
 |---|---|---|---|---|
 | [game-sample-unreal-engine-lyra](https://github.com/edgegap/game-sample-unreal-engine-lyra) | Lyra (UE 5.8) + EOS sessions + Edgegap matchmaker; Edgegap files only, Lyra comes from Epic | 2026-11-04 | Current | `edgegap-unreal` |
-| [game-sample-unreal-engine-topdown](https://github.com/edgegap/game-sample-unreal-engine-topdown) | Top-down template, matchmaker, EOS voice | 2026-11-04 | Current | `edgegap-unreal`, `edgegap-eos-voice` |
+| [game-sample-unreal-engine-topdown](https://github.com/edgegap/game-sample-unreal-engine-topdown) | Top-down template, matchmaker, EOS voice | 2026-11-04 | Current | `edgegap-unreal`, `edgegap-unreal` (EOS voice guide) |
 
 ## Godot
 

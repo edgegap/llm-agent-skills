@@ -1,13 +1,20 @@
 ---
 name: edgegap-fusion
-description: 'Photon Fusion 2 + Edgegap: run a Unity game built on Photon Fusion as a dedicated server on Edgegap, verified end to end with Photon''s BR200 Battle Royale sample. Load this before using any Edgegap MCP tool on a Fusion project (Assets/Photon/Fusion, NetworkRunner, StartGameArgs, GameMode.Server, PhotonAppSettings, NetworkProjectConfig, TPSBR, BR200). It has a drop-in BR200 kit that changes no sample code (server build with preflight checks, Dockerfile, start script mapping Edgegap variables to BR200''s command-line options, Photon region, self-stop), headless test clients logging the connection type, and fixes for pitfalls: Loader IP 127.0.0.1 forcing Photon relays, public IP failing to bind, IL2CPP required on the server, Linux toolchain packages and App ID/AppVersion/region mismatches. Use when a Fusion dev wants dedicated servers, "host BR200", "CT shows Relayed", GameNotFound. Simple FPS sample: edgegap-fusion-simplefps. Other Unity netcodes: edgegap-unity, edgegap-ngo, edgegap-fishnet, edgegap-purrnet.'
+description: 'Photon Fusion 2 + Edgegap: run a Unity game built on Photon Fusion as a dedicated server on Edgegap, verified end to end with Photon''s BR200 Battle Royale and Simple FPS samples. Load this before using any Edgegap MCP tool on a Fusion project (Assets/Photon/Fusion, NetworkRunner, StartGameArgs, GameMode.Server, PhotonAppSettings, TPSBR, BR200, SimpleFPS). It has a drop-in BR200 kit that changes no sample code (server build with preflight checks, Dockerfile, start script mapping Edgegap variables to command-line options, Photon region, self-stop), a Simple FPS kit joining from its Party menu (guides/simplefps), headless test clients logging the connection type, and fixes: Loader IP 127.0.0.1 forcing Photon relays, public IP failing to bind, IL2CPP on the server, Linux toolchain and App ID/AppVersion/region mismatches. Use when a Fusion dev wants dedicated servers, "host BR200", "CT shows Relayed", GameNotFound. Other Unity netcodes: edgegap-unity, edgegap-ngo, edgegap-fishnet, edgegap-purrnet.'
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Edgegap for Photon Fusion 2: dedicated servers
 
 Goal: Edgegap runs a headless Fusion server (`GameMode.Server`) near the players, the server registers its session with Photon Cloud, clients find it by session name and connect **Direct** (not through a Photon relay), and the deployment stops when the match ends. Done means two real clients joined one Edgegap deployment and reported CT Direct, not that the build succeeded.
+
+## Guides in this skill
+
+Read the matching guide before going further when the project is one of these. Paths inside a guide are relative to its folder.
+
+- [`guides/simplefps/GUIDE.md`](guides/simplefps/GUIDE.md): Photon's Simple FPS sample: dedicated server, join from the Party menu.
+
 
 This path was run end to end on 2026-10-20 with Photon's [BR200 Battle Royale (Fusion)](https://assetstore.unity.com/packages/templates/packs/br200-battle-royale-multiplayer-photon-fusion-226753) sample: BR200 2.1.0, Fusion 2.1.1 build 2177, Unity 6000.3.11f1 on Windows. The kit is also published as [edgegap/netcode-game-sample-photon-fusion2-battleroyale-200](https://github.com/edgegap/netcode-game-sample-photon-fusion2-battleroyale-200) (no BR200 code or assets; bring the Asset Store licence). An IL2CPP Linux server built with `assets/br200/` ran on Edgegap (Toronto and Newark). Two headless Windows IL2CPP clients joined each deployment, both reported CT **Direct** (14 ms in Newark), a two-player Battle Royale ran with no exceptions, one player left, the other got Game Over, and the deployment stopped on its own. `assets/br200/` holds the files from that run.
 
@@ -29,7 +36,7 @@ Read, don't ask:
 - `Assets/Photon/Fusion/Resources/PhotonAppSettings.asset`: `AppIdFusion`, `AppVersion`, `FixedRegion`.
 - `Assets/Photon/Fusion/Resources/NetworkProjectConfig.fusion`: `PeerMode` (`0` = Single).
 - `scriptingBackend` → `Server:` in `ProjectSettings.asset` (`1` = IL2CPP) and `Packages/manifest.json` for `com.unity.toolchain.*` / `com.unity.sdk.*`.
-- Is it BR200 (`Assets/TPSBR/`, `TPSBR.Loader`, `StandaloneManager`)? Then follow the BR200 path below. Is it Photon's Simple FPS (`SimpleFPS` namespace in `Assets/Scripts/`, `Deathmatch` and `Startup` scenes, `MenuConnectionBehaviour`)? Load `edgegap-fusion-simplefps` instead: it has a tested kit for that sample. Is it Photon's Asteroids Simple sample (`Asteroids.HostSimple` namespace, `EdgegapServerManager.cs`)? It has no kit: follow `references/asteroids.md`. Another Fusion game: grep `StartGameArgs`, `GameMode.Server`, `Address =`, `CustomPublicAddress`, and read `references/fusion.md` §5.
+- Is it BR200 (`Assets/TPSBR/`, `TPSBR.Loader`, `StandaloneManager`)? Then follow the BR200 path below. Is it Photon's Simple FPS (`SimpleFPS` namespace in `Assets/Scripts/`, `Deathmatch` and `Startup` scenes, `MenuConnectionBehaviour`)? Load the [Simple FPS guide](guides/simplefps/GUIDE.md) instead: it has a tested kit for that sample. Is it Photon's Asteroids Simple sample (`Asteroids.HostSimple` namespace, `EdgegapServerManager.cs`)? It has no kit: follow `references/asteroids.md`. Another Fusion game: grep `StartGameArgs`, `GameMode.Server`, `Address =`, `CustomPublicAddress`, and read `references/fusion.md` §5.
 
 Ask, in one message, only what you couldn't infer: the Fusion App ID (if empty), players per match, the developer's Edgegap account and Docker.
 
@@ -83,6 +90,6 @@ If the developer is writing a guide for Photon's docs, the measured facts are in
 - `references/troubleshooting.md`: symptom → fix tables.
 - `assets/br200/`: the kit (editor preflight and build, Dockerfile, start script, helper scripts, start-script tests, API examples). `assets/test/`: the CT probe and the test client build.
 
-Related skills in this pack, if installed: `edgegap-fusion-simplefps` (Photon's Simple FPS sample), `edgegap-unity` (general Unity, Mirror, WebGL), `edgegap-containerize`, `edgegap-troubleshoot`, `edgegap-launch` before going live.
+Related skills in this pack, if installed: the [Simple FPS guide](guides/simplefps/GUIDE.md) (Photon's Simple FPS sample), `edgegap-unity` (general Unity, Mirror, WebGL), `edgegap-containerize`, `edgegap-troubleshoot`, `edgegap-launch` before going live.
 
 Sources of truth: https://doc.photonengine.com/fusion/v2, the `Fusion.Runtime.xml` API docs shipped in `Assets/Photon/Fusion/Assemblies/`, https://docs.edgegap.com/unity.

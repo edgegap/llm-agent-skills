@@ -1,18 +1,25 @@
 ---
 name: edgegap-containerize
-description: 'Package any game server (Unreal, Godot, Node, Go, Rust, C++, a Unity build) into a Docker image that runs correctly on Edgegap, push it to the Edgegap Container Registry or Docker Hub, GHCR, ECR, GCR or GitLab, and register it as an app version: the container contract, Dockerfile patterns, linux/amd64 builds on Apple Silicon, image tags, registry credentials on the version, and port mapping. Use whenever writing or fixing a Dockerfile for a game server, building on a Mac, pushing to registry.edgegap.com, getting "unable to pull image" or exec format errors, or when someone asks how to get a server build onto Edgegap. Engine-agnostic; edgegap-unity has a ready Unity Dockerfile.'
+description: 'Design, package and test any game server (Unreal, Godot, Node, Go, Rust, C++, a Unity build) for Edgegap. Server design: authoritative state, the deployment lifecycle (env vars, fixed port on 0.0.0.0, self-stop, SIGTERM drain), host/client or peer-to-peer to dedicated. Container: Dockerfile patterns, linux/amd64 on Apple Silicon, image tags, push to registry.edgegap.com, Docker Hub, GHCR, ECR, GCR or GitLab, app version and ports. Local testing: parity docker run with Edgegap env vars, random external port, drain and sizing tests, one smoke-test deployment. Use when writing or fixing a game server Dockerfile, "unable to pull image" or exec format errors, netcode architecture, match lifecycle, tick rate or cheat prevention, a server that works locally but not on Edgegap, or how to test a server container. Guides: guides/server-design, guides/local-testing. Engine-agnostic; edgegap-unity has a ready Unity Dockerfile.'
 metadata:
-  version: "0.2.4"
+  version: "0.3.0"
 ---
 
 # Containerizing a game server for Edgegap
+
+## Guides in this skill
+
+Read the matching guide before going further when the project is one of these. Paths inside a guide are relative to its folder.
+
+- [`guides/server-design/GUIDE.md`](guides/server-design/GUIDE.md): before containerizing: authoritative state, the deployment lifecycle contract, converting host/client or peer-to-peer games.
+- [`guides/local-testing/GUIDE.md`](guides/local-testing/GUIDE.md): before the first deployment of a new image: parity run, random port, SIGTERM drain, sizing, one smoke-test deployment.
 
 ## The container contract
 
 An image runs correctly on Edgegap when:
 
 1. **It is `linux/amd64`.** Edgegap runs Linux x86-64 only. No Windows containers, no ARM images. On Apple Silicon and other ARM machines, always build with `--platform linux/amd64`; an ARM image fails on Edgegap with `exec format error` or "not found".
-2. **The server starts with no input.** No prompts, no TTY, headless flags on (Unity `-batchmode -nographics`, Godot `--headless`, Unreal server target with `-log`). Configuration arrives as env vars (`edgegap-server-design`).
+2. **The server starts with no input.** No prompts, no TTY, headless flags on (Unity `-batchmode -nographics`, Godot `--headless`, Unreal server target with `-log`). Configuration arrives as env vars (the [server-design guide](guides/server-design/GUIDE.md)).
 3. **The game server is PID 1, or receives signals.** Use exec-form `CMD`/`ENTRYPOINT` (`["./server", "-log"]`), or end a start script with `exec ./server "$@"`. A shell that stays PID 1 swallows SIGTERM and the server dies at SIGKILL without draining. `npm start` has the same problem; run `node server.js` directly.
 4. **It binds `0.0.0.0` on the internal port** declared in the app version, with the matching protocol.
 5. **It logs to stdout/stderr.** Log files inside the container are invisible to Edgegap.
@@ -91,4 +98,4 @@ Then check with `edgegap_list_app_versions` that `registry_credentials_set` is t
 
 ## Verify before shipping
 
-Run `edgegap-local-testing` before the first deployment of a new image: it catches ARM images, wrong ports, PID 1 problems and slow boots in seconds instead of in a billed deployment.
+Run the [local-testing guide](guides/local-testing/GUIDE.md) before the first deployment of a new image: it catches ARM images, wrong ports, PID 1 problems and slow boots in seconds instead of in a billed deployment.

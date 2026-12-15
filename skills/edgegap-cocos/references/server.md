@@ -18,7 +18,7 @@ Find out which server it is before anything else:
 - `colyseus` or `@colyseus/*` in its `package.json` → stop, use `edgegap-colyseus` (it has Colyseus lifecycle hooks, the 0.14 → 0.17 Cocos client port and a verified Cocos sample).
 - Nakama runtime → `edgegap-nakama`.
 - Plain `ws`, `socket.io`, `uWebSockets.js`, a custom TCP/UDP server, Go/C#/Rust... → this skill.
-- No server at all (rules run in one player's client, or peer to peer) → write one: move the rules into the server (`edgegap-server-design`), the Cocos client only sends inputs and draws state. A browser JavaScript game's rules can also be shared with the server as a DOM-free module, as `edgegap-threejs` shows; Cocos scripts that import `cc` can't run in Node, so only the parts free of `cc` move.
+- No server at all (rules run in one player's client, or peer to peer) → write one: move the rules into the server (`edgegap-containerize` (server-design guide)), the Cocos client only sends inputs and draws state. A browser JavaScript game's rules can also be shared with the server as a DOM-free module, as `edgegap-threejs` shows; Cocos scripts that import `cc` can't run in Node, so only the parts free of `cc` move.
 
 ## 2. The shape Edgegap needs
 
@@ -28,7 +28,7 @@ Find out which server it is before anything else:
 | Listen on a fixed port, on `0.0.0.0`, read from `PORT` | The app version maps that internal port to a random external one. The extension's **Run locally** passes `PORT`. |
 | WebSocket on that port, app version protocol **WS** with **TLS Upgrade** | Web and mini-game builds can only open `wss://` from secure contexts (mini-game platforms require it, section `platforms.md`). Edgegap terminates TLS, so the server stays plain `ws`. |
 | Config from env vars | One image for local, test and production; Edgegap injects `ARBITRIUM_*` (and `MM_*` from the matchmaker). |
-| One match per deployment, self-stop at match end | Only the game knows the match is over; an idle deployment bills until its max duration. Design rules: `edgegap-server-design`. |
+| One match per deployment, self-stop at match end | Only the game knows the match is over; an idle deployment bills until its max duration. Design rules: `edgegap-containerize` (server-design guide). |
 | Node as PID 1 (`CMD ["node", ...]`) | Edgegap's SIGTERM then reaches the server; `npm start` or a shell wrapper can swallow it. |
 | `restart_policy: "never"` on the version | A crash ends the deployment instead of restarting a half-played, empty match. The API default is `always`, and the extension doesn't set it (see `extension.md`). |
 
@@ -84,6 +84,6 @@ docker run --rm -p 7777:7777 -e ARBITRIUM_REQUEST_ID=local -e EMPTY_TIMEOUT_S=10
 # "ARBITRIUM_DELETE_URL/TOKEN missing, exiting instead" and the container exits
 ```
 
-The extension's headless check (`scripts/e2e.mjs`) treats any HTTP answer on the port as "local container answered", so the `426` is enough. `edgegap-local-testing` has a parity script for the container checks.
+The extension's headless check (`scripts/e2e.mjs`) treats any HTTP answer on the port as "local container answered", so the `426` is enough. `edgegap-containerize` (local-testing guide) has a parity script for the container checks.
 
 What was run for this skill (2026-11-04, Node 22, Docker Desktop on Windows): `server.mjs` + `edgegap.mjs` with Edgegap env vars faked and a mock delete endpoint, two `GameSocket` clients (Node's built-in WebSocket) with tickets, a third with an unknown ticket: retry until the server was up, both welcomed, the stranger refused, state and `over` received, self-stop `DELETE` sent with the token header. The image built for `linux/amd64`, answered `426` to HTTP and exited 0 on `docker stop` (SIGTERM).

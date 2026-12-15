@@ -14,9 +14,9 @@ body:
       options:
         - edgegap
         - edgegap-unity
-        - edgegap-server-design
+        - edgegap-containerize (server-design guide)
         - edgegap-containerize
-        - edgegap-local-testing
+        - edgegap-containerize (local-testing guide)
         - edgegap-deployments-api
         - edgegap-launch
         - edgegap-troubleshoot

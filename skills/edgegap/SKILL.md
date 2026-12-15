@@ -2,12 +2,12 @@
 name: edgegap
 description: 'Start here for hosting a game on Edgegap (dedicated servers + matchmaking) when the engine is not Unity, Unreal or Godot, is unknown, or the question is about the platform. Use when someone wants to host or deploy a game server, wants a solo or co-op game always online or uncrackable, asks how players join, wants custom-engine servers, compares hosts, or asks what Edgegap apps, versions, deployments, fleets or matchmakers are, even without saying "hosting". It picks the server shape, explains terms, routes onward. For Unity, load edgegap-unity instead (NGO: edgegap-ngo, FishNet: edgegap-fishnet, PurrNet: edgegap-purrnet, Fusion: edgegap-fusion); Unreal: edgegap-unreal; Godot 4: edgegap-godot; Colyseus: edgegap-colyseus; Cocos: edgegap-cocos; Nakama: edgegap-nakama; Manus: edgegap-manus; Three.js: edgegap-threejs; HTML5/Phaser: edgegap-html5; WASM: edgegap-browser-wasm; vibe-coded: edgegap-vibe-coded; chat game: edgegap-chat-canvas; Grok: edgegap-grok; fal.ai: edgegap-fal; matchmaking: edgegap-matchmaking.'
 metadata:
-  version: "0.50.1"
+  version: "0.51.0"
 ---
 
 # Edgegap
 
-Pack version: 0.50.1
+Pack version: 0.51.0
 
 Edgegap runs dedicated game servers. You push a **Linux container image** of your game server, register it as an **app version**, and ask for a **deployment** near a group of players. Edgegap picks the location with the best ping for that group, starts the container in seconds, and returns a URL (`<id>.pr.edgegap.net`), a public IP, and an external port per internal port. Players connect. The match ends, the server stops, billing stops.
 
@@ -31,14 +31,14 @@ Work through these in order and skip what is already done:
 
 | Step | Skill | Done when |
 |---|---|---|
-| 1 | `edgegap-server-design` | The server is authoritative, match-scoped, configured by env vars, and stops itself at match end |
+| 1 | `edgegap-containerize` (server-design guide) | The server is authoritative, match-scoped, configured by env vars, and stops itself at match end |
 | 2 | Engine build (Unity: `edgegap-unity`, `edgegap-ngo` for Netcode for GameObjects games, `edgegap-fishnet` for FishNet games, or `edgegap-purrnet` for PurrNet games, or `edgegap-fusion` for Photon Fusion games; Unreal Engine: `edgegap-unreal`; Godot 4: `edgegap-godot`; Colyseus (Node.js): `edgegap-colyseus`; a Cocos Creator game with its own (non-Colyseus) server: `edgegap-cocos`; a Three.js or other browser game with its own Node.js WebSocket server: `edgegap-threejs` (a 2D HTML5 game in Phaser or canvas: `edgegap-html5`; WebAssembly physics such as Rapier with an authoritative server and client prediction: `edgegap-browser-wasm`; a single-player game made with an AI tool: `edgegap-vibe-coded` first; a game written in a chat (Claude artifact, ChatGPT, Gemini Canvas; one HTML file): `edgegap-chat-canvas`; a game Grok wrote on grok.com: `edgegap-grok`; with fal.ai assets or fal Agent: `edgegap-fal`); a Nakama backend with any engine: `edgegap-nakama`; each covers every step for its engine) | A headless **linux/amd64** server build exists |
 | 3 | `edgegap-containerize` | `docker run` starts a working server locally, and the image is in a registry Edgegap can pull |
-| 4 | `edgegap-local-testing` | Parity tests pass locally, then one test deployment on Edgegap accepts a real client |
+| 4 | `edgegap-containerize` (local-testing guide) | Parity tests pass locally, then one test deployment on Edgegap accepts a real client |
 | 5 | Matchmaking: `edgegap-matchmaking` decides who owns it (Edgegap's hosted matchmaker, your own allocator with `edgegap-deployments-api`, or a matchmaker you keep) and designs the profile, region selection and backfill; the engine skill writes the client | Players clicking Play land on the same server |
 | 6 | `edgegap-launch` | The launch checklist is green |
 
-For a Godot 4 game whose server is Godot itself (high-level multiplayer with ENet or WebSocket), load `edgegap-godot`: GDScript templates for the server lifecycle and the matchmaker client, the dedicated server export and Dockerfile. If the game's server is Colyseus (any client, Godot included), use `edgegap-colyseus`. If the game uses Nakama for accounts and matchmaking, use `edgegap-nakama` (verified with a Godot 4 game; it has Godot and Node server templates). For a Three.js (or other JavaScript) browser game with its own Node.js WebSocket server, load `edgegap-threejs`: an authoritative room with phases and bots, self-stop, a no-build Three.js client with Find Match, one image for several games, verified with five games. For a game made with Manus, including when Manus says online multiplayer needs a Cloud Computer, load `edgegap-manus`: Manus can build a self-hostable server instead, and that runs on Edgegap. When players must sign in through a backend first (Steam), `edgegap-manus` has the backend-owned matchmaking design, which works outside Manus too. Otherwise, use `edgegap-server-design` and `edgegap-containerize`, which are engine-agnostic and cover everything Edgegap actually requires, for other engines. The Edgegap MCP tool `edgegap_generate_dockerfile` knows the headless flags for Unity, Unreal and Godot.
+For a Godot 4 game whose server is Godot itself (high-level multiplayer with ENet or WebSocket), load `edgegap-godot`: GDScript templates for the server lifecycle and the matchmaker client, the dedicated server export and Dockerfile. If the game's server is Colyseus (any client, Godot included), use `edgegap-colyseus`. If the game uses Nakama for accounts and matchmaking, use `edgegap-nakama` (verified with a Godot 4 game; it has Godot and Node server templates). For a Three.js (or other JavaScript) browser game with its own Node.js WebSocket server, load `edgegap-threejs`: an authoritative room with phases and bots, self-stop, a no-build Three.js client with Find Match, one image for several games, verified with five games. For a game made with Manus, including when Manus says online multiplayer needs a Cloud Computer, load `edgegap-manus`: Manus can build a self-hostable server instead, and that runs on Edgegap. When players must sign in through a backend first (Steam), `edgegap-manus` has the backend-owned matchmaking design, which works outside Manus too. Otherwise, use `edgegap-containerize` (server-design guide) and `edgegap-containerize`, which are engine-agnostic and cover everything Edgegap actually requires, for other engines. The Edgegap MCP tool `edgegap_generate_dockerfile` knows the headless flags for Unity, Unreal and Godot.
 
 ## Jump straight to a task
 
@@ -49,10 +49,10 @@ For a Godot 4 game whose server is Godot itself (high-level multiplayer with ENe
 | Anything for a Unity project that uses FishNet | `edgegap-fishnet` |
 | Anything for a Unity project that uses PurrNet | `edgegap-purrnet` |
 | Anything for a Unity project that uses Photon Fusion 2, including Photon's BR200 sample | `edgegap-fusion` |
-| Photon's Simple FPS (Fusion 2) sample: dedicated servers, joining a deployment from its Party menu | `edgegap-fusion-simplefps` |
+| Photon's Simple FPS (Fusion 2) sample: dedicated servers, joining a deployment from its Party menu | `edgegap-fusion` (Simple FPS guide) |
 | Anything for an Unreal Engine project | `edgegap-unreal` |
 | Anything for a Godot 4 project whose server is Godot (ENet or WebSocket high-level multiplayer, web exports, netfox) | `edgegap-godot` |
-| Voice chat (EOS Voice) in an Unreal game hosted on Edgegap | `edgegap-eos-voice` |
+| Voice chat (EOS Voice) in an Unreal game hosted on Edgegap | `edgegap-unreal` (EOS voice guide) |
 | A game whose server is Colyseus (Node.js), with any client: browser JS/TS, Cocos Creator, Unity, Godot, Defold, GameMaker... | `edgegap-colyseus` |
 | A Cocos Creator 3.8 game whose server is not Colyseus (Node.js with ws or socket.io, or any language), and the Edgegap Cocos extension | `edgegap-cocos` |
 | A game with a Nakama backend (any engine): Nakama's matchmaker starts one Edgegap server per match through the Edgegap Fleet Manager for Nakama | `edgegap-nakama` |
@@ -69,7 +69,7 @@ For a Godot 4 game whose server is Godot itself (high-level multiplayer with ENe
 | Design matchmaking: queues, parties, skill, modes, region selection, join in progress (backfill), or pick a matchmaker | `edgegap-matchmaking` |
 | Write backend code that starts, finds or stops servers (an allocator, lobby service or custom matchmaker), polls deployment status (`/v1/status`) or receives webhooks: the API rate limits and webhook rules are there | `edgegap-deployments-api` |
 | Write or fix a Dockerfile, push to a registry, pick an image tag | `edgegap-containerize` |
-| Test a server image before spending money | `edgegap-local-testing` |
+| Test a server image before spending money | `edgegap-containerize` (local-testing guide) |
 | Go live, plan capacity, roll out a new build, control cost | `edgegap-launch` |
 | Deploy every new server build from CI or GitHub Actions (create the version, smoke-test it, promote it) | `edgegap-launch` (it uses `edgegap/deploy-action`) |
 | Find out why a deployment fails, restarts, or nobody can connect | `edgegap-troubleshoot` |

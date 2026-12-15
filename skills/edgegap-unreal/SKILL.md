@@ -1,13 +1,20 @@
 ---
 name: edgegap-unreal
-description: 'Unreal Engine + Edgegap: get an Unreal multiplayer game online with dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on an Unreal project: it has the Unreal workflow, Edgegap''s Unreal SDK plugin for UE 5.0-5.8 (Find Match with latency beacons, server ticket check, self-stop) with tested C++ drop-ins as fallback, source-engine and Linux cross-compile setup, server packaging, Dockerfile, matchmaker config and fixes for the pitfalls that cost hours. Use when an Unreal dev wants online play: "put my game online", "players can only join on LAN", "nobody should have to host", "click Play and get matched", listen server to dedicated server, a .uproject that needs servers, "open <ip>" connections, packaging a Linux server, or debugging Edgegap deployments, ports or matchmaking for an Unreal game. Covers C++ and Blueprint-only projects. Use even for beginners who never say Edgegap, servers or Docker. Not for Unity (edgegap-unity), Godot or non-game backends.'
+description: 'Unreal Engine + Edgegap: get an Unreal multiplayer game online with dedicated servers and matchmaking, end to end, plus EOS Voice (Epic Online Services) chat whose room tokens the Linux dedicated server hands out. Load this before using any Edgegap MCP tool on an Unreal project: it has the Unreal workflow, Edgegap''s Unreal SDK plugin for UE 5.0-5.8 (Find Match with latency beacons, server ticket check, self-stop) with tested C++ drop-ins, Linux cross-compile setup, server packaging, Dockerfile, matchmaker config (voice: guides/eos-voice) and fixes for the pitfalls that cost hours. Use when an Unreal dev wants online play: "put my game online", "players can only join on LAN", "nobody should have to host", "click Play and get matched", listen server to dedicated server, "open <ip>" connections, in-game voice chat or EOS voice room tokens, or debugging Edgegap deployments, ports or matchmaking for an Unreal game. Covers C++ and Blueprint-only projects, and beginners. Not for Unity (edgegap-unity) or Godot.'
 metadata:
-  version: "0.4.4"
+  version: "0.5.0"
 ---
 
 # Edgegap for Unreal Engine: dedicated servers + matchmaking
 
 Goal: a player clicks **Find Match**, the Edgegap matchmaker groups players by latency, Edgegap starts a dedicated server near them, every client connects automatically, and the server shuts itself down when the match ends. The job is done when that loop works end to end with real builds, not when the code compiles.
+
+## Guides in this skill
+
+Read the matching guide before going further when the project is one of these. Paths inside a guide are relative to its folder.
+
+- [`guides/eos-voice/GUIDE.md`](guides/eos-voice/GUIDE.md): in-game voice chat with EOS Voice, rooms decided by the game server, once the game works end to end.
+
 
 Use **dedicated (authoritative) servers only**; never relays. Unreal's replication is already server-authoritative, so a dedicated server is the natural fit: no player hosts, has a latency advantage, or ends the match by quitting.
 
@@ -114,6 +121,6 @@ Hand-off: what was built and where, the app/version/matchmaker names, how to shi
 - `references/lyra.md`: Lyra (UE 5.8) with the Edgegap plugin, EOS sessions, a matchmaker profile per playlist.
 - `assets/unreal/Source/`: the two drop-in subsystems (fallback when the SDK doesn't fit). `assets/unreal/Config/`: ini section. `assets/docker/`: Dockerfile + .dockerignore. `assets/matchmaker/`: config templates.
 
-Related skills in this pack, if installed: `edgegap-eos-voice` (in-game voice chat with EOS Voice once this works end to end), `edgegap-server-design` (deployment lifecycle for any engine), `edgegap-deployments-api` when the studio keeps its own backend or EOS/PlayFab matchmaking, `edgegap-launch` before going live.
+Related skills in this pack, if installed: the [EOS voice guide](guides/eos-voice/GUIDE.md) (in-game voice chat with EOS Voice once this works end to end), `edgegap-containerize` (server-design guide) (deployment lifecycle for any engine), `edgegap-deployments-api` when the studio keeps its own backend or EOS/PlayFab matchmaking, `edgegap-launch` before going live.
 
 Sources of truth if something here looks outdated: https://github.com/edgegap/sdk-unreal-engine (its `docs/`), https://docs.edgegap.com/unreal-engine, https://docs.edgegap.com/learn/matchmaking, and the reference sample https://github.com/edgegap/game-sample-unreal-engine-topdown.

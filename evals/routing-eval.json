@@ -21,11 +21,11 @@
   },
   {
     "query": "We're moving our listen-server game to dedicated servers. How should the server process behave from boot to match end so it doesn't burn money?",
-    "expected_skill": "edgegap-server-design"
+    "expected_skill": "edgegap-containerize"
   },
   {
     "query": "How should my custom C++ game server handle SIGTERM and shut itself down when the match is over on Edgegap?",
-    "expected_skill": "edgegap-server-design"
+    "expected_skill": "edgegap-containerize"
   },
   {
     "query": "write me a Dockerfile for my Go game server so I can push it to registry.edgegap.com, I'm on an M2 mac",
@@ -37,7 +37,7 @@
   },
   {
     "query": "How do I test my game server Docker image locally before deploying it to Edgegap? It works with -p 7777:7777",
-    "expected_skill": "edgegap-local-testing"
+    "expected_skill": "edgegap-containerize"
   },
   {
     "query": "Our Nakama backend forms matches. Write the TypeScript that starts an Edgegap server for each match and gives players the address.",
@@ -137,15 +137,15 @@
   },
   {
     "query": "My UE5 game runs on Edgegap dedicated servers with the matchmaker. I want team voice chat with EOS so only teammates hear each other. How?",
-    "expected_skill": "edgegap-eos-voice"
+    "expected_skill": "edgegap-unreal"
   },
   {
     "query": "add push to talk voice chat to my unreal multiplayer game hosted on edgegap, ideally free and cross-platform",
-    "expected_skill": "edgegap-eos-voice"
+    "expected_skill": "edgegap-unreal"
   },
   {
     "query": "EOS voice works with lobbies but how do I make my dedicated server hand out room tokens? the server is linux and the EOS SDK says no voice on linux",
-    "expected_skill": "edgegap-eos-voice"
+    "expected_skill": "edgegap-unreal"
   },
   {
     "query": "I bought the BR200 battle royale template (Photon Fusion). How do I run it as a dedicated server on Edgegap?",

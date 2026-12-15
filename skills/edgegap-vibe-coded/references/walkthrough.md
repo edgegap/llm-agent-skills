@@ -42,7 +42,7 @@ The rules file is unchanged.
 
 **Tests** (`tests/`):
 - `headless-player.mjs` and `local-match.mjs`: two Node players drive `botInput` from the snapshot and play a full match on a local server.
-- `parity.sh` (from `edgegap-local-testing`): the image run the way Edgegap runs it.
+- `parity.sh` (from `edgegap-containerize` (local-testing guide)): the image run the way Edgegap runs it.
 - `e2e.mjs`: two players through the real matchmaker, a full match on Edgegap, then a check the deployment stopped (three failed requests in a row, since one failure through the TLS proxy can be a blip).
 
 **CI** (`.github/workflows/`): `server-image.yml` builds and pushes the image with a UTC timestamp tag on pushes to `main` (secrets `EDGEGAP_REGISTRY_USERNAME`, `EDGEGAP_REGISTRY_TOKEN`, variable `EDGEGAP_REGISTRY_PROJECT`; the local match it runs first lasts 90 s so a round can finish); `pages.yml` publishes `client/` to GitHub Pages.

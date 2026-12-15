@@ -1,11 +1,6 @@
----
-name: edgegap-eos-voice
-description: 'Add in-game voice chat with EOS Voice (Epic Online Services) to an Unreal Engine game that runs on Edgegap dedicated servers. The game server is the trusted server: it checks each player''s EOS ID token, puts them in a match or team room from the Edgegap matchmaker data, gets room tokens from the EOS Voice Web API (EOS voice doesn''t run on Linux servers) and removes players who leave. Ships tested C++ drop-ins (device ID login so players need no Epic account, a replicated component that needs no game class edits, server token service), Developer Portal client policies, Edgegap env vars, local two-client test with fake audio, and fixes for pitfalls. Use for "add voice chat", "team voice", "proximity or party chat", "EOS voice", "push to talk", "players can''t hear each other", Vivox replacement, or voice on an Unreal game hosted on Edgegap. Needs a working Edgegap dedicated server first (edgegap-unreal). Not for Unity yet, lobby-only voice without a server, or Mumble.'
-metadata:
-  version: "0.1.3"
----
-
 # EOS Voice on Edgegap dedicated servers (Unreal Engine)
+
+> Part of `edgegap-unreal` (was the the [EOS voice guide](GUIDE.md) skill, 0.1.3). Paths such as `references/...` and `assets/...` in this guide are relative to this folder, `guides/eos-voice/`.
 
 Goal: players in a match talk to each other through EOS Voice, in rooms the **game server** decides (whole match, or per matchmaker team), and a player who leaves the server leaves voice. The job is done when two clients on an Edgegap deployment hear each other, proved by logs, not when it compiles.
 

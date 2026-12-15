@@ -1,11 +1,6 @@
----
-name: edgegap-server-design
-description: 'Design an authoritative dedicated game server that fits per-match hosting on Edgegap: who owns the game state, the deployment lifecycle (boot, read injected env vars, bind a fixed port on 0.0.0.0, accept players, self-stop at match end, drain on SIGTERM), logging, and what never goes in the server. Use whenever adding online multiplayer to a game, converting a host/client, listen-server or peer-to-peer game to dedicated servers, or when someone asks about netcode architecture, authoritative servers, match lifecycle, tick rate, cheat prevention or how a game server should behave on Edgegap. Engine-agnostic (Unreal, Godot, Node, custom engines); apply it before containerizing. Unity projects get the same rules, already applied, from edgegap-unity.'
-metadata:
-  version: "0.2.1"
----
-
 # Designing a server for Edgegap
+
+> Part of `edgegap-containerize` (was the the [server-design guide](GUIDE.md) skill, 0.2.1). Paths such as `references/...` and `assets/...` in this guide are relative to this folder, `guides/server-design/`.
 
 On Edgegap, one deployment is usually one match. The server is started for a specific group of players, lives as long as their match, and stops when it ends. Servers built that way get scaling, placement near players, crash isolation and per-minute billing for free. Servers built as long-lived daemons that rotate lobbies internally fight the platform (cloud deployments are stopped after 24 hours anyway).
 
@@ -78,4 +73,4 @@ Servers that must outlive one match (MMO shards, survival worlds) don't fit publ
 
 - Unity: `edgegap-unity` does all of this with tested templates.
 - Package the server: `edgegap-containerize`.
-- Prove it before spending money: `edgegap-local-testing`.
+- Prove it before spending money: the [local-testing guide](../local-testing/GUIDE.md).
