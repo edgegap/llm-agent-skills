@@ -2,7 +2,7 @@
 name: edgegap-godot
 description: 'Godot 4 + Edgegap: take a Godot multiplayer game (MultiplayerAPI, @rpc, ENetMultiplayerPeer, WebSocketMultiplayerPeer, MultiplayerSpawner, netfox) to dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on a Godot project (project.godot, .gd, .tscn, export_presets.cfg). It has tested GDScript templates (a server lifecycle autoload that waits for the matched players and stops its own deployment, a matchmaker client and Find Match button), the Edgegap Godot plugin build (export, image, push from the editor), app version ports (UDP for ENet, WS + TLS Upgrade for web and wss), matchmaker config, and fixes for Godot pitfalls: empty server logs, export allowlists that drop new scripts, join validation that silently blocks matched players. Use when a Godot dev wants online play: "host my Godot game", "nobody should host", "Find Match button", "Godot web multiplayer", or is debugging Godot deployments, ports or matchmaking on Edgegap.'
 metadata:
-  version: "0.2.8"
+  version: "0.2.9"
 ---
 
 # Edgegap for Godot 4: dedicated servers + matchmaking
@@ -114,6 +114,6 @@ Hand-off: what was built and where, app/version/matchmaker names, how to ship a 
 - `references/troubleshooting.md`: symptom → fix tables.
 - `assets/godot/edgegap/`: `edgegap_settings.gd` (`EdgegapGameSettings`), `edgegap_server.gd` (autoload), `edgegap_matchmaker.gd`, `edgegap_find_match_button.gd`. `assets/godot/export_presets.server.cfg` (the plugin's preset, for allowlists and headless exports), `assets/docker/.dockerignore`, `assets/matchmaker/`.
 
-Related skills in this pack: `edgegap-server-design` (the lifecycle contract in any engine), `edgegap-deployments-api` for a studio's own backend or matchmaker, `edgegap-launch` before going live, `edgegap-troubleshoot` for platform-side failures.
+Related skills in this pack: `edgegap-containerize` (server-design guide) (the lifecycle contract in any engine), `edgegap-deployments-api` for a studio's own backend or matchmaker, `edgegap-launch` before going live, `edgegap-troubleshoot` for platform-side failures.
 
 Sources of truth: https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html, https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_dedicated_servers.html, https://docs.edgegap.com/godot, and the sample https://github.com/edgegap/game-sample-godot-arena-shooter.

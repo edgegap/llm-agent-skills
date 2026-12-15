@@ -2,12 +2,12 @@
 name: edgegap-launch
 description: 'Take an Edgegap-hosted game from "the test deployment works" to live players: the launch checklist (token hygiene, app version settings, restart policy, max duration, self-stop, image caching, log storage), version naming and blue/green rollouts with zero matchmaking downtime, cost and leak control, rate limits, free-tier limits to lift before launch, observability (logs, metrics, deployment IDs), capacity planning with Edgegap, Private Fleets and persistent servers, and incident basics. Use when preparing a launch, beta or playtest on Edgegap, reviewing production readiness, rolling out a new server build, deploying builds from CI or GitHub Actions (edgegap/deploy-action), or when someone mentions going live, launch day, rollout, scaling, hosting costs or operating game servers with real players.'
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
 ---
 
 # Launching and operating on Edgegap
 
-This assumes a test deployment already accepted a real client (`edgegap-local-testing`). This skill is the gap between "it works" and "it's operable". When you act on the account during a launch, follow the `edgegap` skill's [references/agent-rules.md](../edgegap/references/agent-rules.md): this is real players and real billing.
+This assumes a test deployment already accepted a real client (`edgegap-containerize` (local-testing guide)). This skill is the gap between "it works" and "it's operable". When you act on the account during a launch, follow the `edgegap` skill's [references/agent-rules.md](../edgegap/references/agent-rules.md): this is real players and real billing.
 
 ## Pre-launch checklist
 

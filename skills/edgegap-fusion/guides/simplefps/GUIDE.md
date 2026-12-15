@@ -1,11 +1,6 @@
----
-name: edgegap-fusion-simplefps
-description: 'Photon''s Simple FPS (Fusion 2) sample + Edgegap: run it as a dedicated server on Edgegap and join through its Party menu, verified end to end. Load this before using any Edgegap MCP tool on a Simple FPS project (SimpleFPS namespace, Deathmatch and Startup scenes, FusionBootstrap, FusionMenuUIParty, MenuConnectionBehaviour, SceneObjects). It has a drop-in kit that edits no Simple FPS or Fusion file: a bootstrap subclass that starts the server and names the session after the deployment FQDN, a Party menu subclass that joins by FQDN and Photon region, an editor setup and IL2CPP build, a Dockerfile, and headless test clients. It fixes the two traps of the usual Simple FPS dedicated-server steps: a server built with only the Deathmatch scene, and a scene that is not active on load, which both make clients throw NullReferenceException in Player.FixedUpdateNetwork. Use for "Simple FPS on Edgegap", "join a deployment from the Party menu" or that error. Other Fusion games, BR200: edgegap-fusion.'
-metadata:
-  version: "0.1.6"
----
-
 # Photon Simple FPS on Edgegap
+
+> Part of `edgegap-fusion` (was the the [Simple FPS guide](GUIDE.md) skill, 0.1.6). Paths such as `references/...` and `assets/...` in this guide are relative to this folder, `guides/simplefps/`.
 
 Goal: Edgegap runs a headless Fusion server (`GameMode.Server`) for Photon's [Simple FPS Multiplayer (Photon Fusion)](https://assetstore.unity.com/packages/templates/tutorials/simple-fps-multiplayer-photon-fusion-272941) sample, the session is named after the deployment's FQDN, and players join it from the sample's **Party** menu by typing that FQDN and the Photon region. Done means two real clients joined one Edgegap deployment through the Party menu, both report CT **Direct**, and neither side logs an exception. A successful build is not done.
 

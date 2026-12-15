@@ -2,7 +2,7 @@
 name: edgegap-browser-wasm
 description: 'Browser / WebAssembly game multiplayer on Edgegap: a three.js (or other web) game with WASM physics (Rapier, Box2D, Jolt, ammo.js) taken to an authoritative Node.js server over secure WebSockets, with client-side prediction and the client on a CDN, not in the server image. Load this for "make my browser/WASM game multiplayer", "three.js + Rapier multiplayer", "authoritative physics server for my web game", "client prediction / reconciliation with Rapier", "wss:// from my https page fails", "mixed content", "ERR_CERT_COMMON_NAME_INVALID", "ERR_SSL_PROTOCOL_ERROR", "WASM init fails in Docker", or a server image bloated with the client bundle. Has the shared physics module, predictor, connection error messages, slim multi-stage Dockerfile and the WS + TLS Upgrade setup, from netcode-sample-threejs-rapier. Matchmaker and Find Match: edgegap-threejs; vibe-coded games: edgegap-vibe-coded; Unity WebGL: edgegap-unity; Godot web: edgegap-godot.'
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Edgegap for browser and WebAssembly games: authoritative physics over wss://
@@ -93,6 +93,6 @@ Same as `edgegap-threejs` Phase 3 ([its deploy reference](../edgegap-threejs/ref
 - `references/troubleshooting.md`: exact browser messages (Chrome 157, Edge 157) → cause → fix.
 - `assets/`: `shared/` (constants + physics module), `server/` (index, edgegap self-stop, Dockerfile), `client/` (predictor, connection), `.dockerignore`.
 
-Related skills in this pack, if installed: `edgegap` (platform, safety rules), `edgegap-threejs` (matchmaker, Find Match, rooms with phases and bots), `edgegap-vibe-coded`, `edgegap-containerize`, `edgegap-local-testing`, `edgegap-troubleshoot`, `edgegap-launch`.
+Related skills in this pack, if installed: `edgegap` (platform, safety rules), `edgegap-threejs` (matchmaker, Find Match, rooms with phases and bots), `edgegap-vibe-coded`, `edgegap-containerize`, `edgegap-containerize` (local-testing guide), `edgegap-troubleshoot`, `edgegap-launch`.
 
 Sources of truth: https://docs.edgegap.com/web-games, https://docs.edgegap.com/learn/orchestration/application-and-versions, https://rapier.rs/docs/user_guides/javascript/getting_started_js, https://github.com/edgegap/netcode-sample-threejs-rapier.

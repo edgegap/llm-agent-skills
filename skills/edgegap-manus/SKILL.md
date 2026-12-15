@@ -2,7 +2,7 @@
 name: edgegap-manus
 description: 'Manus + Edgegap: take a game built with Manus (manus.im, Manus Game Dev, a Manus web app or its code on GitHub) online with authoritative dedicated servers on Edgegap. Load this before any Edgegap MCP tool on a Manus project. Two paths. A, no Cloud Computer: when Manus says online multiplayer needs a Cloud Computer, have it build a self-hostable Node.js server instead and run that on Edgegap, one server per match that stops itself (verified on Edgegap). B, a full-stack Manus site: Steam sign-in, backend-owned matchmaking (join/status/cancel/leave, signed join tokens) and the Edgegap matchmaker. Has the Manus prompts, a drop-in self-stop adapter, Dockerfiles, a GitHub Actions build, a matchmaker config and tests. Use for "make my Manus game multiplayer", "Manus asks for a Cloud Computer", "host my Manus game server myself", "port forwarding or ngrok for my Manus game", "Find Match", "Steam login for my web game", or debugging wss, tickets or deployments of a Manus game. Other web games: edgegap-threejs.'
 metadata:
-  version: "0.2.6"
+  version: "0.2.7"
 ---
 
 # Edgegap for Manus games: dedicated servers + matchmaking
@@ -110,6 +110,6 @@ Hand-off: what was built and where, secrets and where each lives, app/version/ma
 - `references/troubleshooting.md`: symptom → fix.
 - `assets/`: `self-host/` (path A: `edgegap.js` self-stop and matchmaker ticket check, `Dockerfile`, `ws-check.cjs`), `backend/`, `server/`, `client/`, `matchmaker/`, `github/`, `scripts/`, and `manus-prompts.md` (phase-by-phase prompts for Manus users).
 
-Related skills in this pack, if installed: `edgegap` (platform and safety rules), `edgegap-server-design`, `edgegap-containerize`, `edgegap-troubleshoot`, `edgegap-launch` before going live. Edgegap's Server Browser (open beta, https://docs.edgegap.com/learn/server-browser) fits games where players pick a room or a persistent world instead of being matched; this skill uses the matchmaker.
+Related skills in this pack, if installed: `edgegap` (platform and safety rules), `edgegap-containerize` (server-design guide), `edgegap-containerize`, `edgegap-troubleshoot`, `edgegap-launch` before going live. Edgegap's Server Browser (open beta, https://docs.edgegap.com/learn/server-browser) fits games where players pick a room or a persistent world instead of being matched; this skill uses the matchmaker.
 
 Sources of truth: https://docs.edgegap.com/learn/matchmaking, https://docs.edgegap.com/learn/matchmaking/matchmaker-in-depth, https://manus.im/docs/website-builder/third-party-integrations, https://manus.im/docs/website-builder/github-integration, https://partner.steamgames.com/doc/features/auth.

@@ -1,11 +1,6 @@
----
-name: edgegap-local-testing
-description: 'Prove a game server container behaves on a laptop exactly as it will on Edgegap before spending money: the parity docker run with Edgegap-style env vars, the random-external-port test, the SIGTERM drain test, boot timing, two servers on one host, resource sizing with docker stats, then one tagged test deployment on Edgegap with a real client. Use before any first deploy or new build rollout, when a server works locally but not on Edgegap, or when someone asks how to test a game server container, run it with Docker, or smoke-test a deployment. Engine-agnostic.'
-metadata:
-  version: "0.3.0"
----
-
 # Testing before you deploy
+
+> Part of `edgegap-containerize` (was the the [local-testing guide](GUIDE.md) skill, 0.3.0). Paths such as `references/...` and `assets/...` in this guide are relative to this folder, `guides/local-testing/`.
 
 Every failure this catches costs seconds locally, and a confusing debugging session (or a billed deployment) on Edgegap. Run the local battery on every meaningful server change; run the Edgegap smoke test before a build reaches players or a matchmaker.
 
@@ -76,7 +71,7 @@ Measure while you're here: `docker stats` during a full match gives the CPU and 
 
 ## Smoke test on Edgegap
 
-Do this once per new image, before building a matchmaker or backend on top of it. When you run it yourself, use the `edgegap_*` MCP tools (rules: the `edgegap` skill's [references/agent-rules.md](../edgegap/references/agent-rules.md)). Ask before deploying.
+Do this once per new image, before building a matchmaker or backend on top of it. When you run it yourself, use the `edgegap_*` MCP tools (rules: the `edgegap` skill's [references/agent-rules.md](../../../edgegap/references/agent-rules.md)). Ask before deploying.
 
 1. `edgegap_list_registry_tags` → the tag is there.
 2. `edgegap_list_app_versions` → the version points at that tag, `registry_credentials_set: true`, ports and protocol right (and `tls_upgrade` on WS ports for browsers).

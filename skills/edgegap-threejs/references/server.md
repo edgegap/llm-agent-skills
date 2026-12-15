@@ -105,7 +105,7 @@ Node must be PID 1 (`CMD ["node", "server/main.js"]`, no `sh -c`, no `npm start`
 GAME=... PORT=7777 WAIT_SECONDS=2 COUNTDOWN_SECONDS=1 RESULTS_SECONDS=1 MATCH_SECONDS=40 node server/main.js
 ```
 
-then two `playSession()` from `assets/tools/headless-player.mjs` with a `makeInput` that plays the game. Expect both players to see every phase, the same scoreboard and a result. Then the container (`docker run -p 7777:7777`), same test with `ws://localhost:7777`. Simulate Edgegap's lifecycle with `-e ARBITRIUM_REQUEST_ID=local -e EMPTY_TIMEOUT_S=5`: without a delete URL the process exits after the timeout. `tools/e2e.mjs` in direct mode (`SERVER_URL=ws://localhost:7777 node tools/e2e.mjs`) runs the same two-player check. The full container battery (random external port, two servers, SIGTERM drain, self-stop) is [`parity.sh`](../../edgegap-local-testing/assets/parity.sh) in `edgegap-local-testing`.
+then two `playSession()` from `assets/tools/headless-player.mjs` with a `makeInput` that plays the game. Expect both players to see every phase, the same scoreboard and a result. Then the container (`docker run -p 7777:7777`), same test with `ws://localhost:7777`. Simulate Edgegap's lifecycle with `-e ARBITRIUM_REQUEST_ID=local -e EMPTY_TIMEOUT_S=5`: without a delete URL the process exits after the timeout. `tools/e2e.mjs` in direct mode (`SERVER_URL=ws://localhost:7777 node tools/e2e.mjs`) runs the same two-player check. The full container battery (random external port, two servers, SIGTERM drain, self-stop) is [`parity.sh`](../../edgegap-containerize/guides/local-testing/assets/parity.sh) in `edgegap-containerize` (local-testing guide).
 
 ## 9. A single-player game: one rules file for solo play and the server
 

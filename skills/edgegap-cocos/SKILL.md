@@ -2,7 +2,7 @@
 name: edgegap-cocos
 description: 'Cocos Creator + Edgegap without Colyseus: host the authoritative server of a Cocos Creator 3.8 game (usually Node.js with ws or socket.io, any language works) on Edgegap, one server per match near its players, end to end. Load this before using Edgegap MCP tools on a Cocos project whose server is not Colyseus. It covers the server shape (Linux container, one WebSocket port with TLS Upgrade for wss://, env config, self-stop), deploying with the Edgegap Cocos extension (install, panel flow, quick-start vs regular token, headless e2e) or with MCP tools/dashboard, the Cocos client (wss by FQDN, first-connection retry, Find Match with @edgegap/sdk), WeChat/Douyin mini-game domain allowlists, testing and troubleshooting. Use for "host my Cocos Creator game server", "Cocos multiplayer on Edgegap", "Edgegap Cocos extension/plugin", "wss from a Cocos web build", "Cocos mini-game with dedicated servers". Colyseus server: edgegap-colyseus. Three.js/Phaser/Babylon browser game: edgegap-threejs. Godot: edgegap-godot.'
 metadata:
-  version: "0.1.4"
+  version: "0.1.5"
 ---
 
 # Edgegap for Cocos Creator games (without Colyseus)
@@ -51,7 +51,7 @@ Ask, in one message, only what you couldn't infer: players per match, direct mod
 ## Phase 1: Server, local
 
 Read `references/server.md`.
-1. If there's no server, write one (`edgegap-server-design`): `assets/server/server.mjs` is a skeleton with the protocol the client templates speak.
+1. If there's no server, write one (`edgegap-containerize` (server-design guide)): `assets/server/server.mjs` is a skeleton with the protocol the client templates speak.
 2. Copy `assets/server/edgegap.mjs` next to the server's entry; call `startLifecycle()` once listening, `playerJoined()` / `playerLeft()` when seats are taken and really freed, `selfStop("match over")` at match end (lock, show result ~5 s, close sockets, stop). Handle SIGTERM.
 3. Listen on `PORT` (bind `0.0.0.0`); with a matchmaker, accept the client's ticket in its first message and optionally refuse unknown tickets (`REQUIRE_TICKET=1`, §5).
 4. Copy `assets/server/Dockerfile` and `.dockerignore` into the server folder; fix `COPY` and `CMD` for the real entry (node as PID 1).
@@ -97,6 +97,6 @@ Hand-off: what changed where; app, version and matchmaker names; how to ship a n
 - `references/troubleshooting.md`: symptom → fix.
 - `assets/`: `server/` (lifecycle, skeleton ws server, Dockerfile), `client/` (matchmaker wrapper, game socket, example component), `settings/` (extension preset), `matchmaker/`.
 
-Related skills in this pack, if installed: `edgegap` (platform and safety rules), `edgegap-server-design`, `edgegap-containerize`, `edgegap-local-testing`, `edgegap-matchmaking`, `edgegap-deployments-api` (a backend that deploys servers itself), `edgegap-colyseus` (the server is Colyseus), `edgegap-threejs` (browser games in other engines), `edgegap-troubleshoot`, `edgegap-launch`.
+Related skills in this pack, if installed: `edgegap` (platform and safety rules), `edgegap-containerize` (server-design guide), `edgegap-containerize`, `edgegap-containerize` (local-testing guide), `edgegap-matchmaking`, `edgegap-deployments-api` (a backend that deploys servers itself), `edgegap-colyseus` (the server is Colyseus), `edgegap-threejs` (browser games in other engines), `edgegap-troubleshoot`, `edgegap-launch`.
 
 Sources of truth: https://github.com/edgegap/buildtool-cocos-plugin, https://docs.cocos.com/creator/3.8/manual/en/, https://docs.edgegap.com/learn/orchestration/deployments, https://docs.edgegap.com/learn/matchmaking, https://github.com/edgegap/sdk-js-sessions-matchmaker-server-browser.

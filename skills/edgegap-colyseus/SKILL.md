@@ -2,7 +2,7 @@
 name: edgegap-colyseus
 description: 'Colyseus + Edgegap: host a Colyseus (Node.js) multiplayer game on Edgegap with one dedicated server per match, near its players, that stops itself, end to end. Load this before using any Edgegap MCP tool on a Colyseus project (colyseus or @colyseus/* in package.json, Room classes with onJoin/onLeave, defineServer, app.config.ts, colyseus.js, @colyseus/sdk, the Colyseus Unity, Godot, Cocos Creator, Defold, GameMaker or Haxe SDKs). It has templates verified on Edgegap: a lifecycle module (self-stop on no join, empty server or match end), a Dockerfile, the WS + TLS Upgrade app version, a direct deploy script, a matchmaker config, and matchmaker clients for browser JS/TS, Cocos Creator, Unity and Godot, plus the pitfalls: 502 on a fresh server, wss by FQDN, CORS origins, exposed playground. Use for "host my Colyseus server", "Colyseus on Edgegap", "replace Colyseus Cloud", "one server per match", "Find Match with Colyseus", or debugging Colyseus deployments. Manus games: edgegap-manus.'
 metadata:
-  version: "0.4.4"
+  version: "0.4.5"
 ---
 
 # Edgegap for Colyseus games: one server per match
@@ -92,6 +92,6 @@ Hand-off: what changed where, app/version/matchmaker names, how to ship a new se
 - `references/troubleshooting.md`: symptom → fix.
 - `assets/`: `server/` (lifecycle module, Dockerfile, deploy script), `matchmaker/`, `client/js`, `client/unity`, `client/godot`.
 
-Related skills in this pack, if installed: `edgegap` (platform and safety rules), `edgegap-server-design`, `edgegap-containerize`, `edgegap-deployments-api` (a backend or lobby that deploys servers instead of the matchmaker), `edgegap-troubleshoot`, `edgegap-launch` before going live. A browser game made with Manus: `edgegap-manus`.
+Related skills in this pack, if installed: `edgegap` (platform and safety rules), `edgegap-containerize` (server-design guide), `edgegap-containerize`, `edgegap-deployments-api` (a backend or lobby that deploys servers instead of the matchmaker), `edgegap-troubleshoot`, `edgegap-launch` before going live. A browser game made with Manus: `edgegap-manus`.
 
 Sources of truth: https://docs.colyseus.io, https://docs.edgegap.com/learn/orchestration/deployments, https://docs.edgegap.com/learn/matchmaking, https://github.com/edgegap/backend-game-sample-threejs-colyseus-tanks.

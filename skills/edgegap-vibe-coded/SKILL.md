@@ -2,7 +2,7 @@
 name: edgegap-vibe-coded
 description: 'Make a vibe-coded game online multiplayer on Edgegap: a single-player browser game made with an AI tool (Claude, Cursor, Codex, ChatGPT, Lovable, Bolt, v0, Replit, Websim...) that plays against bots in the page, turned into online matches with one authoritative server per match, Find Match and a matchmaker, while solo play keeps working. Load this first for "make my vibe-coded game multiplayer", "add online play to the game I made with AI", "play this with friends online", "my Lovable/Bolt game needs multiplayer", or which game ideas work online. It checks whether the game holds up with network delay, gets the code out of the AI tool into a repo, moves the rules into one file shared by page and server, and runs a public demo cheaply (matchmaker always on, servers stop fast, free-tier limits). Verified with Thin Ice Tussle. Claude, ChatGPT, Gemini chat games: edgegap-chat-canvas; Grok: edgegap-grok; fal.ai: edgegap-fal; templates: edgegap-threejs; games on Supabase: edgegap-supabase; Manus: edgegap-manus.'
 metadata:
-  version: "0.1.11"
+  version: "0.1.12"
 ---
 
 # Edgegap for vibe-coded games: from single-player to online matches
@@ -75,7 +75,7 @@ Don't port the rules to the server: move them into one module both sides import.
 Load `edgegap-threejs` and follow its Phases 1 to 5 with this game:
 - `server/` from its [server templates](../edgegap-threejs/assets/server/), with `server/game.js` wrapping `../client/rules.js` in the room contract (Thin Ice Tussle's is 67 lines, quoted in the walkthrough). Bots fill empty seats (`botFill`).
 - The page gets Find Match (`@edgegap/sdk` `GroupAgent`), a Cancel, a queue timer so waiting never looks frozen, and the online loop that sends inputs and draws snapshots. Solo stays one button away.
-- `tests/local-match.mjs` (two headless players driven by `botInput`, so matches end on score), then `parity.sh` from `edgegap-local-testing`, then one direct deployment, then the matchmaker and `e2e.mjs`.
+- `tests/local-match.mjs` (two headless players driven by `botInput`, so matches end on score), then `parity.sh` from `edgegap-containerize` (local-testing guide), then one direct deployment, then the matchmaker and `e2e.mjs`.
 
 ✅ Check: two browser tabs on the local server see the same match; then two tabs on the real page get matched together on Edgegap and the deployment stops after the match.
 

@@ -100,7 +100,7 @@ The verified rules from Fish Game (all in the templates, timings configurable):
 - nobody joined within 60 s of READY → STOP;
 - hard cap (20 min), below the app version's max duration.
 
-A deployment nobody stops runs until its max duration and is billed. More on server lifecycle: `edgegap-server-design`.
+A deployment nobody stops runs until its max duration and is billed. More on server lifecycle: `edgegap-containerize` (server-design guide).
 
 ## 8. What the server should decide
 
