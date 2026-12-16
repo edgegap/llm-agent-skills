@@ -2,6 +2,13 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.52.0 (unreleased)
+
+A skill for games written by OpenAI's Astra model (GPT-6.3 Astra in ChatGPT's Work mode), from [netcode-sample-astra-lantern-drift](https://github.com/edgegap/netcode-sample-astra-lantern-drift). Verified on Edgegap on 2026-12-15: Astra wrote Lantern Drift, a 3D Three.js race, from one prompt and met every server requirement on the first answer; one more message got the exact file out of ChatGPT's sandboxed output panel; the split script took the rules out with no edits; two browser tabs raced on a direct deployment, the matchmaker end-to-end test passed (HOST_ASSIGNED at 15 s), two tabs with Find match landed in one race, and every server stopped itself.
+
+- `edgegap-openai-astra` 0.1.0: SKILL.md (Work mode, the prompt with backticked markers, getting the file out, checks, page and server changes, direct path, optional matchmaker, changing the game later), `references/prompts.md`, `references/lantern-drift.md`, `assets/split-artifact.mjs` (accepts `<script type="module">` for `--page`), `assets/server-game.js`, `assets/page-online.js`. It shares the server, client, CI and test templates with `edgegap-threejs`.
+- Routing: `edgegap` 0.52.0, `edgegap-chat-canvas` 0.3.4, `edgegap-vibe-coded` 0.1.13 (Astra games go to `edgegap-openai-astra`), `edgegap-samples` 0.1.18 (catalog), new `evals/openai-astra-routing-eval.json`.
+
 ## 0.51.0 (unreleased)
 
 Four skills move, unchanged, into the skill that covers them, as `guides/<name>/GUIDE.md` with their `references/` and `assets/`: 33 skills become 29. No guidance was removed.

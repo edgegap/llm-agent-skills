@@ -1,0 +1,16 @@
+[
+  {"query": "GPT Astra built me a 3D boat racing game in ChatGPT, it plays in the side panel. How do I make it online so my friends can join?", "expected_skill": "edgegap-openai-astra"},
+  {"query": "What should I tell OpenAI Astra so the three.js game it writes can run on a real multiplayer server later?", "expected_skill": "edgegap-openai-astra"},
+  {"query": "I saved the HTML file GPT-6.3 Astra made in ChatGPT Work mode, it has bots and an import map for three. Add Find Match and servers on Edgegap but keep the solo mode.", "expected_skill": "edgegap-openai-astra"},
+  {"query": "My Astra game has its rules between RULES:BEGIN and RULES:END. Split them out and host the server on Edgegap.", "expected_skill": "edgegap-openai-astra"},
+  {"query": "I keep changing my game with Astra in ChatGPT; how do I keep the server rules in sync with the file?", "expected_skill": "edgegap-openai-astra"},
+  {"query": "OpenAI's new Astra model made a racing game against bots in one HTML file. Can players actually race each other on dedicated servers?", "expected_skill": "edgegap-openai-astra"},
+  {"query": "Claude made me a game as an artifact on claude.ai. How do I make it online multiplayer?", "expected_skill": "edgegap-chat-canvas"},
+  {"query": "My Gemini Canvas game should get a Find match button and real servers", "expected_skill": "edgegap-chat-canvas"},
+  {"query": "Grok wrote me a little arena game on grok.com, it plays in the preview. How do I make it online?", "expected_skill": "edgegap-grok"},
+  {"query": "I vibe-coded a single-player game with Lovable and want online matches", "expected_skill": "edgegap-vibe-coded"},
+  {"query": "three.js arena game with a node ws server, I want Find Match and a server per match on edgegap", "expected_skill": "edgegap-threejs"},
+  {"query": "How do I get Astra in ChatGPT to write a better cover letter?", "expected_skill": null},
+  {"query": "Is GPT-6.3 Astra better than Luna for coding questions?", "expected_skill": null},
+  {"query": "How do I add bloom post-processing to a three.js scene?", "expected_skill": null}
+]

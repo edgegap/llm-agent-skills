@@ -1,0 +1,6 @@
+interface:
+  display_name: "Edgegap OpenAI Astra games"
+  short_description: "Astra-made HTML games online"
+  default_prompt: "Use $edgegap-openai-astra to make this game OpenAI Astra wrote online multiplayer on Edgegap."
+policy:
+  allow_implicit_invocation: true
