@@ -2,6 +2,15 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.53.0 (unreleased)
+
+The agent pushes to the Edgegap registry itself, with Edgegap MCP 0.26.0: `edgegap_get_registry_credentials` issues a push login that works for 24 hours, for Edgegap sign-in and every API token, instead of answering `manual_steps_required` and sending the developer to the dashboard.
+
+- `edgegap` 0.53.0 (pack version): the agent rules describe the push: `edgegap_get_registry_credentials` with a `label`, `edgegap_create_registry` when there is no registry, push, `edgegap_list_registry_tags`, `edgegap_delete_registry_credentials`, then `edgegap_create_app_version` without a login. They cover the limit of 100 active logins, the rate limit, older servers, and why CI keeps a login from the Container Registry page.
+- Push walkthroughs use that flow instead of a developer-run `docker login`: `edgegap-unity` 0.3.0, `edgegap-fishnet` 0.4.0, `edgegap-purrnet` 0.4.0, `edgegap-ngo` 0.3.0, `edgegap-godot` 0.3.0, `edgegap-unreal` 0.6.0, `edgegap-colyseus` 0.5.0, `edgegap-nakama` 0.4.0, `edgegap-threejs` 0.4.0, `edgegap-cocos` 0.2.0, `edgegap-browser-wasm` 0.2.0, `edgegap-fusion` 0.4.0 (with its Simple FPS guide), `edgegap-containerize` 0.4.0, `edgegap-manus` 0.3.0, `edgegap-playfab` 0.4.0, `edgegap-ugs-matchmaker` 0.2.0, `edgegap-troubleshoot` 0.3.0. The plugins' own upload buttons and CI pipelines are unchanged.
+- The registry facts (24-hour logins, 100 active, 10 issued per minute, the label rule) come from the live API: the v3 Container Registry routes are not in the published OpenAPI spec yet. Check them against it once it has them.
+- `scripts/check_spec.py` follows every OpenAPI file in the published spec repository instead of a fixed list, and reports a spec file that is added or removed, so the weekly check names the new spec instead of offering to move the pin.
+
 ## 0.52.0 (unreleased)
 
 A skill for games written by OpenAI's Astra model (GPT-6.3 Astra in ChatGPT's Work mode), from [netcode-sample-astra-lantern-drift](https://github.com/edgegap/netcode-sample-astra-lantern-drift). Verified on Edgegap on 2026-12-15: Astra wrote Lantern Drift, a 3D Three.js race, from one prompt and met every server requirement on the first answer; one more message got the exact file out of ChatGPT's sandboxed output panel; the split script took the rules out with no edits; two browser tabs raced on a direct deployment, the matchmaker end-to-end test passed (HOST_ASSIGNED at 15 s), two tabs with Find match landed in one race, and every server stopped itself.

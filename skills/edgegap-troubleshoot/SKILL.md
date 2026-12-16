@@ -2,7 +2,7 @@
 name: edgegap-troubleshoot
 description: 'Diagnose why a game server on Edgegap will not start, keeps restarting, stops early, or cannot be reached, for any engine: image push and pull failures (401, 403, 424 "unable to pull image"), exec format errors, 422 couldn''t allocate, Error deployments, crash loops and OOM kills, 100% CPU, deployments stopping after 60 minutes or 24 hours, missing logs, clients timing out or failing to connect (internal vs external port, protocol, 0.0.0.0 binding, wss and TLS Upgrade), and matchmaker players stuck searching. Use when someone says their Edgegap deployment, server or matchmaking "isn''t working", or pastes an Edgegap error. Unity-specific build and SDK issues are in edgegap-unity.'
 metadata:
-  version: "0.2.4"
+  version: "0.3.0"
 ---
 
 # Troubleshooting an Edgegap deployment
@@ -17,7 +17,7 @@ Also check https://status.edgegap.com before deep debugging.
 
 | Symptom | Cause / fix |
 |---|---|
-| push `401 Unauthorized` | Not logged in to the registry (`docker login registry.edgegap.com -u '<username>'`). Retrying doesn't help |
+| push `401 Unauthorized` | Not logged in to the registry, or the login expired (one from `edgegap_get_registry_credentials` lasts 24 hours) or was deleted: get a new one and log in again. Retrying the push doesn't help |
 | push `403 Forbidden` / `denied` | Logged in as a user without push rights, to the wrong registry, or pushing to the wrong project path |
 | push `exceed the configured upper limit` | Registry full (free tier: 10 GB). Delete old tags in the dashboard; space frees only when all tags of an image are gone |
 | new build doesn't show up | Tag reused (`latest`, or the same tag re-pushed). Edgegap caches by tag: push a new tag and point a version at it |

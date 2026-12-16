@@ -63,13 +63,13 @@ docker run --rm -p 7777:7777/udp -e ARBITRIUM_REQUEST_ID=localtest -e 'MM_TICKET
 ```
 (`-p 7777:7777` without `/udp` for WebSocket.) Logs must show `EDGEGAP listening ...` and `EDGEGAP ready edgegap=true ...` right away; empty logs mean `flush_stdout_on_print` is off (`godot.md` §5). Connect two clients to `127.0.0.1:7777` (or `ws://127.0.0.1:7777`): `player_joined` ×2, then `match_ready players=2`. With `ARBITRIUM_REQUEST_ID` set and no delete URL, the server quits by itself when it would self-stop. To exercise the self-stop call too, point `ARBITRIUM_DELETE_URL` at any local HTTP endpoint (`http://host.docker.internal:<port>/...`) with `ARBITRIUM_DELETE_TOKEN`; the server sends `DELETE` with `Authorization: <token>` raw.
 
-Push: the dock's **Upload** (no `docker login` needed). From the command line, the developer logs in first (Container Registry page in the dashboard):
+Push: the dock's **Upload** (no `docker login` needed). From the command line, `edgegap_get_registry_credentials` (`image_name` `<game>`, `tag`, a `label` naming your session) issues a login that works for 24 hours and gives the exact commands (`edgegap_create_registry` first if it says there is none). With its token exported as `EDGEGAP_REGISTRY_TOKEN`:
 ```bash
-docker login registry.edgegap.com -u '<username>'
+printf '%s' "$EDGEGAP_REGISTRY_TOKEN" | docker login registry.edgegap.com -u '<username>' --password-stdin
 docker tag <game>-server:<tag> registry.edgegap.com/<project>/<game>:<tag>
 docker push registry.edgegap.com/<project>/<game>:<tag>
 ```
-Confirm with `edgegap_list_registry_tags` (image name only). `edgegap_get_registry_credentials` hands credentials only to plugin quick-start tokens: with Edgegap sign-in or a normal API token it returns `status: "manual_steps_required"` and no credentials, which is expected, not a failure. Do not call it again; use the dashboard page, or push to Docker Hub, GHCR or another registry and pass that registry and its pull login to `edgegap_create_app_version`.
+Confirm with `edgegap_list_registry_tags` (image name only), then delete the login with `edgegap_delete_registry_credentials` and its `credentials_id`. Details, and what older MCP servers answer: [the edgegap skill's agent rules](../../edgegap/references/agent-rules.md). Docker Hub, GHCR or another registry works too: pass that registry and its pull login to `edgegap_create_app_version`.
 
 ## 4. App and app version
 

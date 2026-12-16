@@ -23,9 +23,9 @@ The image must be `linux/amd64`.
 2. GitHub repository → Settings → Secrets and variables → Actions: secrets `EDGEGAP_REGISTRY_USERNAME`, `EDGEGAP_REGISTRY_TOKEN`; variable `EDGEGAP_IMAGE` = `registry.edgegap.com/<project>/<image>`.
 3. Copy `assets/github/edgegap-game-server.yml` to `.github/workflows/`. Each push that touches `game-server/` builds and pushes `<yyyymmdd>-<sha7>`, shown in the run summary.
 
-**Docker on the developer's machine**:
+**Docker on the developer's machine**, with a login from `edgegap_get_registry_credentials` that works for 24 hours (delete it with `edgegap_delete_registry_credentials` after the push):
 ```bash
-docker login registry.edgegap.com          # the developer types the credentials
+printf '%s' "$EDGEGAP_REGISTRY_TOKEN" | docker login registry.edgegap.com -u '<username>' --password-stdin
 docker build --platform linux/amd64 -t registry.edgegap.com/<project>/<image>:<tag> game-server
 docker push registry.edgegap.com/<project>/<image>:<tag>
 ```

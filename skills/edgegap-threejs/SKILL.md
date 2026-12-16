@@ -2,7 +2,7 @@
 name: edgegap-threejs
 description: 'Three.js / browser game + Edgegap: make a JavaScript web game multiplayer with an authoritative Node.js WebSocket server per match and the Edgegap matchmaker called from the page, end to end. Load this before using any Edgegap MCP tool on a Three.js, Babylon.js, PlayCanvas or WebGL game that has (or needs) its own ws server rather than Colyseus or Nakama. Templates verified on Edgegap with five Three.js games (shooter, racer, 2v2 soccer, light cycles, sumo): a room with phases, bots, fixed tick and snapshots, self-stop, matchmaker teams, a no-build Three.js client with Find Match on the Edgegap JS SDK, wss retry, Dockerfile, WS + TLS Upgrade versions, one image for several games, a multi-profile matchmaker config, headless e2e scripts. Use for "make my three.js game multiplayer", "host my browser game server", "Find Match for a web game", "wss from an https page", "several mini-games on one matchmaker", or debugging them. Phaser/2D canvas: edgegap-html5; Colyseus: edgegap-colyseus; Manus: edgegap-manus.'
 metadata:
-  version: "0.3.12"
+  version: "0.4.0"
 ---
 
 # Edgegap for Three.js and other browser games: one Node.js server per match
@@ -28,7 +28,7 @@ Why this shape, so you can defend it:
 
 ## How to work
 
-- **Be the engineer.** Read the game, write the server and client changes, run Node, Docker and the Edgegap MCP tools, read logs. Hand the developer only account steps: `docker login`, creating the matchmaker in the dashboard, playtesting.
+- **Be the engineer.** Read the game, write the server and client changes, run Node, Docker and the Edgegap MCP tools, read logs. Hand the developer only account steps: signing in to Edgegap, creating the matchmaker in the dashboard, playtesting.
 - **One layer at a time**: game on a local server → container → one direct deployment → matchmaker → browser. Each phase has a check.
 - **Secrets** (full rules: [the edgegap skill's agent rules](../edgegap/references/agent-rules.md)): the Edgegap API token never goes in a page, the image, a deployment env var, git or chat. The matchmaker Auth Token may ship in the page.
 - **Money.** Ask before deploying. Tag test deployments and stop only the ones you started. Free tier: one deployment at a time.
@@ -67,7 +67,7 @@ Read `references/client.md`. Either copy `assets/client/` (`shell.js` gives the 
 ## Phase 3: Image, app version, one direct deployment
 
 Read `references/deploy.md` §1 to §3.
-1. `docker build --platform linux/amd64` (`assets/server/Dockerfile`), push a unique tag (UTC timestamp `YYYYMMDD-HHMM`, also the app version name), never `latest`. Before the first push, run the container checks of `edgegap-containerize` (local-testing guide) ([`parity.sh`](../edgegap-containerize/guides/local-testing/assets/parity.sh) does them in one go). `docker login registry.edgegap.com` is the developer's: `edgegap_get_registry_credentials` returns nothing with Edgegap sign-in or a regular API token, so ask for the Container Registry login (or check `docker` is already logged in) instead of retrying it.
+1. `docker build --platform linux/amd64` (`assets/server/Dockerfile`), push a unique tag (UTC timestamp `YYYYMMDD-HHMM`, also the app version name), never `latest`. Before the first push, run the container checks of `edgegap-containerize` (local-testing guide) ([`parity.sh`](../edgegap-containerize/guides/local-testing/assets/parity.sh) does them in one go). Log in with the short-lived login from `edgegap_get_registry_credentials` and delete it with `edgegap_delete_registry_credentials` once `edgegap_list_registry_tags` shows the tag (`references/deploy.md`).
 2. `edgegap_create_app` + `edgegap_create_app_version`: port `7777`, protocol **WS**, name `gameport`, `tls_upgrade: true`; 256 CPU units / 512 MB; max duration 30–60; `restart_policy: "never"` (the server ends its match by stopping itself; a crash should not restart a half-played match). When the matchmaker will stay up and every deployment must stop soon after its players leave, also set the quick-stop env vars (`server.md` §7), `IDLE_TIMEOUT_S=75` among them (closed tabs can keep their sockets open for minutes), and keep the client heartbeat in `net.js`, or players who only switched tabs get dropped. No registry login: the tool sends `registry_profile: "Edgegap"`; check `registry_credentials_set: true` with `edgegap_list_app_versions`. Several games: one image, one version per game with a `GAME` env var (§2).
 3. Ask, then `edgegap_deploy` with the player's public IP and a test tag → `edgegap_wait_for_deployment` → `wss://<fqdn>:<external>`. Or the developer runs `assets/server/edgegap-deploy.mjs` with their own token.
 

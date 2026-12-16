@@ -2,7 +2,7 @@
 name: edgegap-ngo
 description: 'Netcode for GameObjects (NGO) + Edgegap: take a Unity game built on NGO to dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on an NGO project (com.unity.netcode.gameobjects, NetworkManager, UnityTransport, StartHost, ConnectionManager, Boss Room). It has NGO C# templates verified on Edgegap, no scene edits (server start and self-stop, Find Match panel, settings asset), a Boss Room adapter, the Edgegap Unity plugin for build, image, push and deploy, port 7777 UDP app version, matchmaker config, and fixes for NGO pitfalls: host-only logic, connection payloads and approval, UnityTransport needing an IP, client-only code on the server, Relay leftovers. Use when an NGO dev wants online play: "host my NGO game", "nobody should host", "replace Unity Relay or Multiplay", "Boss Room on Edgegap", "Find Match button", or debugs NGO deployments, ports or matchmaking. Mirror or WebGL-first games: edgegap-unity. FishNet: edgegap-fishnet. PurrNet: edgegap-purrnet.'
 metadata:
-  version: "0.2.9"
+  version: "0.3.0"
 ---
 
 # Edgegap for Netcode for GameObjects: dedicated servers + matchmaking
@@ -31,7 +31,7 @@ Read, don't ask:
 - Code that won't compile or run without UGS: a UGS Matchmaker client without `com.unity.services.matchmaker`, Relay-only connect paths.
 - Targets: desktop clients use UDP. WebGL needs WebSockets (`references/ngo.md` §7).
 
-Then ask, in one message, only what you couldn't infer: players per match, platforms, Edgegap account and Docker. Offer defaults. Building without the Editor (CI, or you) needs `docker login registry.edgegap.com` and the registry Username and Token (Container Registry page): ask now, not mid-deploy.
+Then ask, in one message, only what you couldn't infer: players per match, platforms, Edgegap account and Docker. Offer defaults. Building without the Editor: you push with the short-lived login from `edgegap_get_registry_credentials`; CI needs the registry Username and Token from the dashboard's Container Registry page in its secrets, so ask for those now, not mid-deploy.
 
 ## Phase 1: Make the game dedicated-server ready
 
