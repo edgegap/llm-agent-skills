@@ -2,7 +2,7 @@
 name: edgegap-fusion
 description: 'Photon Fusion 2 + Edgegap: run a Unity game built on Photon Fusion as a dedicated server on Edgegap, verified end to end with Photon''s BR200 Battle Royale and Simple FPS samples. Load this before using any Edgegap MCP tool on a Fusion project (Assets/Photon/Fusion, NetworkRunner, StartGameArgs, GameMode.Server, PhotonAppSettings, TPSBR, BR200, SimpleFPS). It has a drop-in BR200 kit that changes no sample code (server build with preflight checks, Dockerfile, start script mapping Edgegap variables to command-line options, Photon region, self-stop), a Simple FPS kit joining from its Party menu (guides/simplefps), headless test clients logging the connection type, and fixes: Loader IP 127.0.0.1 forcing Photon relays, public IP failing to bind, IL2CPP on the server, Linux toolchain and App ID/AppVersion/region mismatches. Use when a Fusion dev wants dedicated servers, "host BR200", "CT shows Relayed", GameNotFound. Other Unity netcodes: edgegap-unity, edgegap-ngo, edgegap-fishnet, edgegap-purrnet.'
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Edgegap for Photon Fusion 2: dedicated servers

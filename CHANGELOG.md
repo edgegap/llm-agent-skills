@@ -21,7 +21,7 @@ Every setup step the skills used to send to the dashboard now has an API path, f
 - `edgegap-nakama` 0.5.0: `scripts/edgegap-setup.sh` / `.ps1` of backend-nakama-edgegap-plugin (registry, push, app and version) for work without the MCP.
 - `edgegap-fal` 0.3.0, `edgegap-chat-canvas` 0.4.0, `edgegap-grok` 0.2.0, `edgegap-openai-astra` 0.2.0, `edgegap-vibe-coded` 0.2.0, `edgegap-supabase` 0.2.0, `edgegap-browser-wasm` 0.3.0: CI with the one `EDGEGAP_API_TOKEN` secret; app version and matchmaker through each sample's `scripts/edgegap-setup.mjs` or the v3 calls; the fal setup reference has the raw `/v1/app` calls and a `3.3.3` config.
 - `edgegap-samples` 0.1.19: samples set up through their `scripts/edgegap-setup`.
-- `edgegap-unity` 0.4.1, `edgegap-ngo` 0.4.1, `edgegap-fishnet` 0.5.1, `edgegap-purrnet` 0.5.1, `edgegap-unreal` 0.7.1: the matchmaker can also be created through the v3 API (`edgegap-matchmaking` Step 5); the older-MCP fallback uses short-lived credentials. Their sample-specific steps follow when those samples move to API v3.
+- `edgegap-unity` 0.4.1, `edgegap-ngo` 0.4.1, `edgegap-fishnet` 0.5.1, `edgegap-purrnet` 0.5.1, `edgegap-unreal` 0.7.1, `edgegap-fusion` 0.4.1 (and the BR200 `package.sh` login comment): the matchmaker can also be created through the v3 API (`edgegap-matchmaking` Step 5); the older-MCP fallback uses short-lived credentials. Their sample-specific steps follow when those samples move to API v3.
 
 ## 0.54.0 (unreleased)
 
