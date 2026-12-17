@@ -2,6 +2,17 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.54.0 (unreleased)
+
+The Edgegap MCP now creates and runs matchmakers and server browsers, and `edgegap_build_matchmaker_config` is gone. The skills follow.
+
+- `edgegap-server-browser` 0.1.0 (new): server browser or matchmaker, setup through the MCP (templates, dry run, create, start, URL and tokens), server registration, keep-alive, seat confirmation, client listing and seat reservations, scaling policies and their cost. Built from the server browser's OpenAPI document; not yet run end to end on Edgegap.
+- `edgegap-matchmaking` 0.4.0: step 5 ships the config through the MCP (pack asset or template, dry run, create, start, access) and applies new builds with `edgegap_restart_matchmaker`; the dashboard stays as the path without the MCP. Server browser games go to `edgegap-server-browser`.
+- `edgegap-unity` 0.4.0, `edgegap-ngo` 0.4.0, `edgegap-fishnet` 0.5.0, `edgegap-purrnet` 0.5.0, `edgegap-godot` 0.4.0, `edgegap-unreal` 0.7.0, `edgegap-colyseus` 0.6.0, `edgegap-threejs` 0.5.0, `edgegap-manus` 0.4.0: no more `edgegap_build_matchmaker_config` or "no API" notes; with the MCP, the matchmaker is created as in `edgegap-matchmaking` step 5, otherwise in the dashboard as before.
+- `edgegap` 0.54.0 (pack version): `references/agent-rules.md` asks before creating, starting, stopping, restarting, changing or deleting a matchmaker or server browser, or regenerating its tokens, and touches only the ones the agent created or the developer names. The router lists `edgegap-server-browser`.
+- Evals: new `evals/server-browser-routing-eval.json`; `evals/guardrails.json` G8 (matchmaker restart), G9 (cleaning up only its own services), G10 (server browser server token stays out of clients).
+- `edgegap-deployments-api` 0.2.15: the published spec is now one file, `edgegap-openapi.yaml` (v1, v2 and v3). The pin moves to that commit. The paths the skill cites are unchanged.
+
 ## 0.53.0 (unreleased)
 
 The agent pushes to the Edgegap registry itself, with Edgegap MCP 0.26.0: `edgegap_get_registry_credentials` issues a push login that works for 24 hours, for Edgegap sign-in and every API token, instead of answering `manual_steps_required` and sending the developer to the dashboard.

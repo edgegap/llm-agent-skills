@@ -123,7 +123,6 @@ With `FirstPlayerTimeoutSeconds = 120`, the lifecycle script stops a direct depl
 - `edgegap_list_registry_tags`: image name only.
 - `edgegap_create_app_version`: accepts `tls_upgrade` per WS/HTTP port. Without a registry login it sends `registry_profile: "Edgegap"` for registry.edgegap.com (0.17.0+); for any other private registry it creates the version without a login and gives no warning, so pass that registry's pull login.
 - `edgegap_list_app_versions`: shows `registry_credentials_set` and per-port `tls_upgrade`. Use it to verify the version before deploying.
-- `edgegap_build_matchmaker_config`: accepts `allowed_cors_origins` (origins only, no path or trailing slash).
 - Error texts carry per-tool hints (404/400/429). An unknown `request_id` is a 400 on the live API.
 - Older servers (0.3.2 and earlier) lack `tls_upgrade`/`allowed_cors_origins`. If the tool schema doesn't list them, set TLS Upgrade in the dashboard and add `allowed_cors_origins` to the JSON by hand.
 - Logs exist only while a deployment runs (unless Endpoint Storage is configured). Read them before stopping a failed deployment.

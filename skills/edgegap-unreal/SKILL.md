@@ -2,7 +2,7 @@
 name: edgegap-unreal
 description: 'Unreal Engine + Edgegap: get an Unreal multiplayer game online with dedicated servers and matchmaking, end to end, plus EOS Voice (Epic Online Services) chat whose room tokens the Linux dedicated server hands out. Load this before using any Edgegap MCP tool on an Unreal project: it has the Unreal workflow, Edgegap''s Unreal SDK plugin for UE 5.0-5.8 (Find Match with latency beacons, server ticket check, self-stop) with tested C++ drop-ins, Linux cross-compile setup, server packaging, Dockerfile, matchmaker config (voice: guides/eos-voice) and fixes for the pitfalls that cost hours. Use when an Unreal dev wants online play: "put my game online", "players can only join on LAN", "nobody should have to host", "click Play and get matched", listen server to dedicated server, "open <ip>" connections, in-game voice chat or EOS voice room tokens, or debugging Edgegap deployments, ports or matchmaking for an Unreal game. Covers C++ and Blueprint-only projects, and beginners. Not for Unity (edgegap-unity) or Godot.'
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Edgegap for Unreal Engine: dedicated servers + matchmaking
@@ -93,8 +93,8 @@ Read `references/deploy.md` §5-6.
 ## Phase 6: Matchmaker and client integration
 
 Read `references/matchmaker.md`.
-1. Start from `assets/matchmaker/latency.json` (latency rule, 2-4 players, short expiration, solo after 10 s) or generate with `edgegap_build_matchmaker_config`. Set `application.name`/`version`, validate, save as `matchmaker-config.json` in the repo.
-2. The developer creates the matchmaker in the dashboard and sends you the **API URL** and **auth token**. Check `GET <url>/locations/beacons` with the token answers.
+1. Start from `assets/matchmaker/latency.json` (latency rule, 2-4 players, short expiration, solo after 10 s). Set `application.name`/`version`, validate, save as `matchmaker-config.json` in the repo.
+2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first) and read the **API URL** and **auth token** from it. Otherwise the developer creates it in the dashboard and sends you both. Check `GET <url>/locations/beacons` with the token answers.
 3. Turn the client on. Private repo: real values in `DefaultGame.ini`. Public repo: placeholders there and real values in `Config/UserGame.ini` (git-ignored, still packaged; matchmaker.md §6).
    - **SDK:** **Matchmaker Url** and **Matchmaker Token** under `[/Script/EdgegapSDK.EdgegapSettings]`. Wire the menu's button to `Find Match (<profile>)` or `FindMatch`, measuring `beacons` only if the profile has that `latencies` rule. Optionally regenerate the typed nodes from the matchmaker (`references/sdk.md` §4, §6).
    - **Drop-ins:** `bEnabled=True`, quoted `MatchmakerUrl`, `AuthToken`, `Profile`; `bSendBeaconLatencies` must match whether the profile has a `latencies` rule.

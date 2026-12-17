@@ -27,12 +27,11 @@ Start from `assets/matchmaker/casual-webgl.json`:
 - Profile `casual`: one team of 2-4 players (`player_count` rule), tickets expire after 30 s (`ticket_expiration_period: "30s"`, so a developer testing alone isn't left waiting 5 minutes), and no expansion stage: `min_team_size` below `max_team_size` already allows partial matches (§3). A match never starts with fewer players than the developer asked for. Only lower `min_team_size` in an expansion when the developer explicitly wants solo or smaller matches, and never below the game's real minimum (a race or duel with one player is not a match).
 - `application.name` / `version`: the app and version from Phase 4. They must exist and be active, or the dashboard rejects the config.
 
-Desktop-only (Tugboat) games can add a `latencies` rule for better placement; the client must then send beacons (`UseLatencyBeacons = true`). Never for WebGL, which can't ping beacons. `edgegap_build_matchmaker_config` generates configs too (pass `allowed_cors_origins` for WebGL). Save the result as `matchmaker-config.json` in the project root.
+Desktop-only (Tugboat) games can add a `latencies` rule for better placement; the client must then send beacons (`UseLatencyBeacons = true`). Never for WebGL, which can't ping beacons. Save the result as `matchmaker-config.json` in the project root.
 
 ## 3. Expansion stages, lone tickets and testing
 
 A profile with `min_team_size < max_team_size` already allows **partial** matches (at least `min_team_size`, fewer than `max_team_size`): it needs no expansion stage for that. The matchmaker fills a match up to `max_team_size` when it can, and otherwise makes the partial match by the time the tickets reach `ticket_expiration_period`. So keep that period short (`30s`, the template's value) instead of adding an expansion: expansions cost the matchmaker a lot of performance. Measured on matchmaker 3.3.2 (2026-10-19, `min 2 / max 8`, no expansion): with a 5-minute expiration, two tickets stayed `SEARCHING` and matched exactly at expiry, which is why the templates expire tickets after 30 s. Use expansions only to relax a rule over time (a lower `min_team_size` for solo play, wider latency or skill), never just to get partial matches.
-- With `edgegap_build_matchmaker_config`, leave `expansions` out unless a rule should relax over time.
 
 In the original FishNet run (with a `min_team_size: 1` expansion at 30 s that the template no longer has), a single ticket got `HOST_ASSIGNED` only when it neared its 5-minute expiration, not at the expansion. Two tickets matched within seconds. So:
 - Run the end-to-end test with **two clients** (two browser tabs, or two builds).
@@ -40,7 +39,7 @@ In the original FishNet run (with a `min_team_size: 1` expansion at 30 s that th
 
 ## 4. Creating the matchmaker in the dashboard
 
-There is no API for this. Guide the developer:
+With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first). Otherwise guide the developer:
 1. https://app.edgegap.com/matchmaker-management-v2/matchmakers/list → **Create Matchmaker**, a name like `mygame-dev`, upload `matchmaker-config.json`.
 2. `The application configuration is not valid for profile X`: the app name/version doesn't match an active version. `Docker image ... is not cached` is only a warning on the free tier.
 3. **Create and Start**. When ONLINE, copy the **API URL** and **Auth Token**. The Auth Token is client-safe and grants no account access.

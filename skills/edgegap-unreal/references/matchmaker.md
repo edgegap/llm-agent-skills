@@ -27,7 +27,6 @@ The matchmaker API lives at the URL the dashboard shows; its OpenAPI spec is at 
 - `team_count` 1 for free-for-all or co-op, 2+ for team games; `min_team_size`/`max_team_size` per team.
 - First runs: let a lone player get a server after a short wait (an expansion to `min_team_size: 1`), so one person can test.
 - Add a `latencies` rule from the start, named `beacons`: it costs nothing on the client (the SDK and the drop-in both measure beacons) and keeps players on nearby servers. The SDK's console command and `-EdgegapFindMatch=` launch option measure an attribute called `beacons`, so that name keeps them working.
-- `edgegap_build_matchmaker_config` generates a valid config (team sizes, `max_latency_ms`, `latency_difference_ms`, `ticket_expiration`, expansions). It doesn't create the matchmaker: the developer uploads the JSON.
 - The config must reference an **existing** app and version, or the dashboard rejects it with `.profiles: The application configuration is not valid for profile <name>`. Create the app and version first (Phase 5), even if the image comes later.
 
 ## 3. Latency beacons

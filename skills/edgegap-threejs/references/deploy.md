@@ -51,7 +51,7 @@ The developer's own scripts use the HTTP API instead: `assets/server/edgegap-dep
 
 ## 4. Matchmaker
 
-Created in the dashboard only (no API): Matchmaker → Create Matchmaker → upload the JSON → **Create and Start** → copy **API URL** and **Auth Token**. Check: `curl -H "Authorization: <token>" <url>/monitor` → 200 (DNS can take a few minutes on a new one).
+With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first). Otherwise in the dashboard: Matchmaker → Create Matchmaker → upload the JSON → **Create and Start** → copy **API URL** and **Auth Token**. Check: `curl -H "Authorization: <token>" <url>/monitor` → 200 (DNS can take a few minutes on a new one).
 
 Templates: `assets/matchmaker/casual.json` (one game) and `several-games.json` (five profiles, one with teams). Per profile:
 

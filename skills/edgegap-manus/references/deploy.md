@@ -64,8 +64,8 @@ Ask the developer first (free tier: one deployment at a time, and it's free; pai
 1. Copy `assets/matchmaker/manus-modes-regions.json` to `matchmaker-config.json` in the project root. Set `application.name` and `application.version` in every profile. One profile per mode, named like the `modes` keys' `profile` in the backend config. Keep the `regions` rule in every profile, since the backend always sends `regions`.
 2. Player counts: `team_count` and `min/max_team_size` per profile. The `casual` profile drops to 1 player after 30 s, so one person can test; remove that expansion for production if solo matches make no sense.
 3. No `allowed_cors_origins`: only the backend calls the matchmaker.
-4. Check: `python -m json.tool matchmaker-config.json`. The MCP's `edgegap_build_matchmaker_config` makes single-profile configs without custom rules, so edit this template by hand.
-5. Dashboard → **Matchmaker** → Create Matchmaker → name → upload the file → **Create and Start**. "The application configuration is not valid for profile X" means the app name or version doesn't exist or isn't active.
+4. Check: `python -m json.tool matchmaker-config.json`.
+5. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first). Otherwise Dashboard → **Matchmaker** → Create Matchmaker → name → upload the file → **Create and Start**. "The application configuration is not valid for profile X" means the app name or version doesn't exist or isn't active.
 6. When it's **ONLINE**, the developer copies the **API URL** and **Auth Token** into the Manus backend secrets `EDGEGAP_MATCHMAKER_URL` and `EDGEGAP_MATCHMAKER_TOKEN`.
 7. `curl -s -H "Authorization: <auth token>" <API URL>/monitor` answers (DNS can take ~5 minutes after the first start).
 
