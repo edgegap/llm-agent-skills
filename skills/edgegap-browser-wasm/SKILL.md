@@ -2,7 +2,7 @@
 name: edgegap-browser-wasm
 description: 'Browser / WebAssembly game multiplayer on Edgegap: a three.js (or other web) game with WASM physics (Rapier, Box2D, Jolt, ammo.js) taken to an authoritative Node.js server over secure WebSockets, with client-side prediction and the client on a CDN, not in the server image. Load this for "make my browser/WASM game multiplayer", "three.js + Rapier multiplayer", "authoritative physics server for my web game", "client prediction / reconciliation with Rapier", "wss:// from my https page fails", "mixed content", "ERR_CERT_COMMON_NAME_INVALID", "ERR_SSL_PROTOCOL_ERROR", "WASM init fails in Docker", or a server image bloated with the client bundle. Has the shared physics module, predictor, connection error messages, slim multi-stage Dockerfile and the WS + TLS Upgrade setup, from netcode-sample-threejs-rapier. Matchmaker and Find Match: edgegap-threejs; vibe-coded games: edgegap-vibe-coded; Unity WebGL: edgegap-unity; Godot web: edgegap-godot.'
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Edgegap for browser and WebAssembly games: authoritative physics over wss://
@@ -29,7 +29,7 @@ Why this shape, so you can defend it:
 
 ## How to work
 
-- **Be the engineer**: write the server, the shared module and the client changes; run Node, Docker and the Edgegap MCP tools; read logs. Hand the developer only account steps (registry login, playtesting on two networks).
+- **Be the engineer**: write the server, the shared module and the client changes; run Node, Docker and the Edgegap MCP tools; read logs. Hand the developer only account steps (their Edgegap token when there is no MCP, the CI secret, playtesting on two networks).
 - **Secrets and money** (rules: [agent-rules](../edgegap/references/agent-rules.md)): the Edgegap API token never goes in a page, an image or an env var. Ask before deploying; stop what you deployed.
 - **One layer at a time**: local server → container → one deployment → hosted client. Each phase has a check.
 
@@ -69,7 +69,7 @@ Read `references/wasm-in-containers.md`. Template: `assets/server/Dockerfile` an
 ## Phase 4: Deploy on Edgegap
 
 Same as `edgegap-threejs` Phase 3 ([its deploy reference](../edgegap-threejs/references/deploy.md)). In short:
-1. Push to `registry.edgegap.com/<project>/<image>:<tag>`. `edgegap_get_registry_credentials` issues a login that works for 24 hours with the exact `docker login` (token through `--password-stdin`) and `docker push` commands; delete it with `edgegap_delete_registry_credentials` once `edgegap_list_registry_tags` shows the tag ([the edgegap skill's agent rules](../edgegap/references/agent-rules.md)). A `401` on push means an expired or deleted login, or another project. CI: the sample's `.github/workflows/server-image.yml` with repo secrets.
+1. Push to `registry.edgegap.com/<project>/<image>:<tag>`. `edgegap_get_registry_credentials` issues a login that works for 24 hours with the exact `docker login` (token through `--password-stdin`) and `docker push` commands; delete it with `edgegap_delete_registry_credentials` once `edgegap_list_registry_tags` shows the tag ([the edgegap skill's agent rules](../edgegap/references/agent-rules.md)). A `401` on push means an expired or deleted login, or another project. Without the MCP: `node scripts/edgegap-setup.mjs` from [netcode-sample-threejs-rapier](https://github.com/edgegap/netcode-sample-threejs-rapier) (registry, short-lived login, push, app + version, one deployment near the developer; `--stop <id>`). CI: the sample's `.github/workflows/server-image.yml` with one secret, `EDGEGAP_API_TOKEN` (it issues and deletes a short-lived login per run).
 2. `edgegap_create_app` + `edgegap_create_app_version`: port `7777`, protocol `WS`, `tls_upgrade: true`, name `gameport`; 256 CPU units / 512 MB; `max_duration_minutes` 30-60; `restart_policy: "never"`.
 3. Ask, then `edgegap_deploy` (player IP, test tag) → `edgegap_wait_for_deployment` → `wss://<fqdn>:<external>`. The API equivalent is `GET /v1/status/{request_id}`: `fqdn`, `ports.gameport.external`, `ports.gameport.link`.
 

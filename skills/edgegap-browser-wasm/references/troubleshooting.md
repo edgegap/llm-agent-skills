@@ -23,6 +23,6 @@ Other symptoms:
 | Input round trip high even on localhost | Server input queue too deep: cap it at ~4 inputs. |
 | Others stutter | Rendering snapshots on arrival instead of interpolating by server tick ~100 ms in the past (`prediction.md` §4). |
 | Image pull fails on Edgegap after a local build | Docker Desktop pushed an attestation index: rebuild with `--provenance=false --sbom=false`. |
-| `docker push` → `401 Unauthorized` | Expired, deleted or wrong-project registry login: get a new one with `edgegap_get_registry_credentials` and log in again (CI: the Container Registry login in its secrets). |
+| `docker push` → `401 Unauthorized` | Expired, deleted or wrong-project registry login: get a new one with `edgegap_get_registry_credentials` and log in again (CI: check the `EDGEGAP_API_TOKEN` secret; the workflow issues a fresh short-lived login per run, and a just-issued one can be refused once, so retry login + push). |
 | Deployment keeps running with nobody connected | Look for `no players: stopping in …` and `self-stop request: HTTP 200` in the logs; a hidden tab with a live socket counts as a player until it leaves. |
 | WASM file 404 or wrong MIME on the static host | A non-compat build: serve the `.wasm` with `application/wasm`, or switch to the compat package (`wasm-in-containers.md` §1). |

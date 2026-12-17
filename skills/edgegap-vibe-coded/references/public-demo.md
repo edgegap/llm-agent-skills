@@ -24,7 +24,7 @@ Tell the developer what still costs money when nobody plays: the matchmaker. Dep
 
 - **Free tier:** the matchmaker stops about 3 hours after each start (the Thin Ice Tussle one stopped resolving in DNS at that point), and one deployment can run at a time, so a second pair of players waits or fails. Fine for a test with friends, not for a link posted publicly.
 - A matchmaker that must stay up, and several matches at once, need a paid tier. Point the developer to the pricing page rather than quoting prices.
-- After the matchmaker is stopped and started again, check that the URL and Auth Token in the page's `config.js` still match the dashboard.
+- After the matchmaker is stopped and started again, check that the URL and Auth Token in the page's `config.js` still match the matchmaker's `/access` (or the dashboard).
 
 ## 3. Abuse and caps
 

@@ -2,7 +2,7 @@
 name: edgegap-threejs
 description: 'Three.js / browser game + Edgegap: make a JavaScript web game multiplayer with an authoritative Node.js WebSocket server per match and the Edgegap matchmaker called from the page, end to end. Load this before using any Edgegap MCP tool on a Three.js, Babylon.js, PlayCanvas or WebGL game that has (or needs) its own ws server rather than Colyseus or Nakama. Templates verified on Edgegap with five Three.js games (shooter, racer, 2v2 soccer, light cycles, sumo): a room with phases, bots, fixed tick and snapshots, self-stop, matchmaker teams, a no-build Three.js client with Find Match on the Edgegap JS SDK, wss retry, Dockerfile, WS + TLS Upgrade versions, one image for several games, a multi-profile matchmaker config, headless e2e scripts. Use for "make my three.js game multiplayer", "host my browser game server", "Find Match for a web game", "wss from an https page", "several mini-games on one matchmaker", or debugging them. Phaser/2D canvas: edgegap-html5; Colyseus: edgegap-colyseus; Manus: edgegap-manus.'
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Edgegap for Three.js and other browser games: one Node.js server per match
@@ -28,7 +28,7 @@ Why this shape, so you can defend it:
 
 ## How to work
 
-- **Be the engineer.** Read the game, write the server and client changes, run Node, Docker and the Edgegap MCP tools, read logs. Hand the developer only account steps: signing in to Edgegap, creating the matchmaker in the dashboard, playtesting.
+- **Be the engineer.** Read the game, write the server and client changes, run Node, Docker and the Edgegap MCP tools, read logs. Hand the developer only account steps: signing in to Edgegap, creating the matchmaker if you can't (with the MCP you create it yourself; otherwise the sample's setup script with their token, or the dashboard), playtesting.
 - **One layer at a time**: game on a local server → container → one direct deployment → matchmaker → browser. Each phase has a check.
 - **Secrets** (full rules: [the edgegap skill's agent rules](../edgegap/references/agent-rules.md)): the Edgegap API token never goes in a page, the image, a deployment env var, git or chat. The matchmaker Auth Token may ship in the page.
 - **Money.** Ask before deploying. Tag test deployments and stop only the ones you started. Free tier: one deployment at a time.
@@ -77,7 +77,7 @@ Read `references/deploy.md` §1 to §3.
 
 Read `references/deploy.md` §4.
 1. Start from `assets/matchmaker/casual.json` (one game) or `several-games.json` (a profile per game, one with `team_count: 2`). Profile name = the client's `game`/`profile`. `allowed_cors_origins` = every page origin, scheme + host + port. Keep the expansion that lets a lone player in after 20 s if the game has bots.
-2. The developer creates it in the dashboard (Matchmaker → Create → upload → **Create and Start**) and pastes the **API URL** and **Auth Token**. Check `GET <url>/monitor` with the token answers 200.
+2. Create and start it with the MCP (`edgegap-matchmaking` Step 5, ask first) or with `node scripts/edgegap-setup.mjs` from [netcode-sample-threejs-minigames](https://github.com/edgegap/netcode-sample-threejs-minigames), which runs the v3 calls (`/v3/managed-services/matchmaking/instances`, `/start`, `/access`) and prints the API URL and Auth Token; the dashboard (Matchmaker → Create → upload → **Create and Start**) is the manual alternative. Check `GET <url>/monitor` with the token answers 200.
 
 ## Phase 5: End-to-end test and hand-off
 

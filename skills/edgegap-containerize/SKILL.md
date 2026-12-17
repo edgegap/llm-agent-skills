@@ -2,7 +2,7 @@
 name: edgegap-containerize
 description: 'Design, package and test any game server (Unreal, Godot, Node, Go, Rust, C++, a Unity build) for Edgegap. Server design: authoritative state, the deployment lifecycle (env vars, fixed port on 0.0.0.0, self-stop, SIGTERM drain), host/client or peer-to-peer to dedicated. Container: Dockerfile patterns, linux/amd64 on Apple Silicon, image tags, push to registry.edgegap.com, Docker Hub, GHCR, ECR, GCR or GitLab, app version and ports. Local testing: parity docker run with Edgegap env vars, random external port, drain and sizing tests, one smoke-test deployment. Use when writing or fixing a game server Dockerfile, "unable to pull image" or exec format errors, netcode architecture, match lifecycle, tick rate or cheat prevention, a server that works locally but not on Edgegap, or how to test a server container. Guides: guides/server-design, guides/local-testing. Engine-agnostic; edgegap-unity has a ready Unity Dockerfile.'
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Containerizing a game server for Edgegap
@@ -68,7 +68,7 @@ docker build --platform linux/amd64 -t registry.edgegap.com/<project>/<image>:<t
 docker push registry.edgegap.com/<project>/<image>:<tag>
 ```
 
-Keep the single quotes around the username in bash; `$` in it must not expand. Confirm the push with `edgegap_list_registry_tags` (image name only), then delete the login with `edgegap_delete_registry_credentials` and its `credentials_id` ([the edgegap skill's agent rules](../edgegap/references/agent-rules.md)). CI needs a login that doesn't expire: the dashboard's Container Registry page shows the project, a push username and token for its secret store.
+Keep the single quotes around the username in bash; `$` in it must not expand. Confirm the push with `edgegap_list_registry_tags` (image name only), then delete the login with `edgegap_delete_registry_credentials` and its `credentials_id` ([the edgegap skill's agent rules](../edgegap/references/agent-rules.md)). Without the MCP, the same login comes from the API with the developer's token: `POST /v3/container-registry` (no body; returns `registry_host` and `project`, creates the registry if missing), `POST /v3/container-registry/short-lived-credentials` with a `label` (returns `id`, `username`, `secret`), `docker login --password-stdin`, push, then `DELETE /v3/container-registry/short-lived-credentials/<id>`, also when the push fails. A just-issued login can be refused on the first push: retry login + push a few times. CI stores only `EDGEGAP_API_TOKEN` and does the same per run (`edgegap/deploy-action/login`, or the steps in `edgegap-threejs`'s [`server-image.yml`](../edgegap-threejs/assets/ci/server-image.yml)).
 
 **Tags:** a fresh tag on every build, never `latest`, never re-push a changed image under an existing tag. Edgegap caches by tag, so an overwritten tag keeps serving the old build. Use a UTC timestamp `YYYYMMDD-HHMM` (e.g. `20261022-1430`, from `date -u +%Y%m%d-%H%M`), the same string for the image tag and the app version name, so anyone can see when the server was last updated. Lowercase image names, no spaces. To build, push and create the version on every commit, use GitHub Actions with `edgegap/deploy-action` after the push step (see `edgegap-launch`).
 

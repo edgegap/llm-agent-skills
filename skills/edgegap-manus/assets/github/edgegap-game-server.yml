@@ -1,11 +1,10 @@
 # Builds the game server image and pushes it to the Edgegap registry on every change to game-server/.
 # Copy to .github/workflows/ in the repository Manus syncs to GitHub.
-# Repository secrets (GitHub → Settings → Secrets and variables → Actions), from the Edgegap
-# dashboard's Container Registry page:
-#   EDGEGAP_REGISTRY_USERNAME, EDGEGAP_REGISTRY_TOKEN
-# Repository variable: EDGEGAP_IMAGE, e.g. registry.edgegap.com/<project>/<image> (not a secret).
-# The Edgegap API token is not needed here: new app versions are created by the developer
-# (dashboard or Edgegap MCP) with the tag this job prints.
+# Repository secret (GitHub → Settings → Secrets and variables → Actions):
+#   EDGEGAP_API_TOKEN   (the value starts with "token "; Edgegap dashboard → Account → API tokens)
+# The job asks the API (v3) for the registry and short-lived push credentials and deletes them after
+# the push. Rename IMAGE to your image name. New app versions are created with the tag this job
+# prints (Edgegap MCP, POST /v1/app/<app>/version, or edgegap/deploy-action).
 name: Edgegap game server
 
 on:
@@ -13,6 +12,9 @@ on:
     branches: [main]
     paths: ["game-server/**", ".github/workflows/edgegap-game-server.yml"]
   workflow_dispatch:
+
+env:
+  IMAGE: game-server
 
 jobs:
   image:
@@ -22,11 +24,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        with:
-          registry: registry.edgegap.com
-          username: ${{ secrets.EDGEGAP_REGISTRY_USERNAME }}
-          password: ${{ secrets.EDGEGAP_REGISTRY_TOKEN }}
+      - name: Registry login (short-lived credentials)
+        id: registry
+        env:
+          EDGEGAP_API_TOKEN: ${{ secrets.EDGEGAP_API_TOKEN }}
+        run: |
+          reg=$(curl -fsS -X POST https://api.edgegap.com/v3/container-registry -H "Authorization: $EDGEGAP_API_TOKEN")
+          cred=$(curl -fsS -X POST https://api.edgegap.com/v3/container-registry/short-lived-credentials -H "Authorization: $EDGEGAP_API_TOKEN" -H "Content-Type: application/json" -d '{"label":"github-actions"}')
+          host=$(echo "$reg" | jq -r .registry_host); project=$(echo "$reg" | jq -r .project)
+          echo "::add-mask::$(echo "$cred" | jq -r .secret)"
+          echo "$cred" | jq -r .secret | docker login "$host" --username "$(echo "$cred" | jq -r .username)" --password-stdin
+          echo "image=$host/$project/$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "cred_id=$(echo "$cred" | jq -r .id)" >> "$GITHUB_OUTPUT"
       - id: tag
         run: echo "tag=$(date -u +%Y%m%d-%H%M)" >> "$GITHUB_OUTPUT"   # UTC timestamp: shows when the server was last updated
       - uses: docker/build-push-action@v6
@@ -37,5 +46,11 @@ jobs:
           # A plain image manifest: with the default attestations Edgegap failed to pull the image.
           provenance: false
           sbom: false
-          tags: ${{ vars.EDGEGAP_IMAGE }}:${{ steps.tag.outputs.tag }}
-      - run: echo "Pushed ${{ vars.EDGEGAP_IMAGE }}:${{ steps.tag.outputs.tag }} - create an app version named and tagged with it." >> "$GITHUB_STEP_SUMMARY"
+          tags: ${{ steps.registry.outputs.image }}:${{ steps.tag.outputs.tag }}
+      - name: Delete the short-lived credentials
+        if: always() && steps.registry.outputs.cred_id != ''
+        env:
+          EDGEGAP_API_TOKEN: ${{ secrets.EDGEGAP_API_TOKEN }}
+        run: |
+          curl -fsS -X DELETE "https://api.edgegap.com/v3/container-registry/short-lived-credentials/${{ steps.registry.outputs.cred_id }}" -H "Authorization: $EDGEGAP_API_TOKEN"
+      - run: echo "Pushed ${{ steps.registry.outputs.image }}:${{ steps.tag.outputs.tag }} - create an app version named and tagged with it." >> "$GITHUB_STEP_SUMMARY"

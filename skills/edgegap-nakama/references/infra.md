@@ -12,6 +12,8 @@ docker push registry.edgegap.com/<project>/<game>:<tag>
 
 `edgegap_get_registry_credentials` (`image_name`, `tag`, a `label` naming your session) issues that login for 24 hours, with the username and project; `edgegap_create_registry` first if it says there is none. After `edgegap_list_registry_tags` shows the tag, delete the login with `edgegap_delete_registry_credentials` and its `credentials_id`. Details, and what older MCP servers answer: [the edgegap skill's agent rules](../../edgegap/references/agent-rules.md).
 
+Without the MCP, the same steps run from the API with the developer's token in their shell: `scripts/edgegap-setup.sh` (or `.ps1`) from [backend-nakama-edgegap-plugin](https://github.com/edgegap/backend-nakama-edgegap-plugin) (`IMAGE=... EDGEGAP_APP=...`) creates the registry if needed, pushes with a short-lived login it deletes afterwards, creates the app and version (`registry_profile: "Edgegap"`, UDP port) and prints `EDGEGAP_APPLICATION`, `EDGEGAP_PORT_NAME` and `INITIAL_EDGEGAP_VERSION` for Nakama's env. [backend-game-sample-godot-nakama-fishgame](https://github.com/edgegap/backend-game-sample-godot-nakama-fishgame) has the same script for Fish Game.
+
 A new tag for every build, never `latest`: a UTC timestamp `YYYYMMDD-HHMM` (e.g. `20261022-1430`, from `date -u +%Y%m%d-%H%M`), the same string for the image tag and the app version name, so anyone can see when the server was last updated.
 
 Edgegap MCP: `edgegap_create_app` once, then `edgegap_create_app_version`:

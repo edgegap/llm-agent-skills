@@ -2,7 +2,7 @@
 name: edgegap-vibe-coded
 description: 'Make a vibe-coded game online multiplayer on Edgegap: a single-player browser game made with an AI tool (Claude, Cursor, Codex, ChatGPT, Lovable, Bolt, v0, Replit, Websim...) that plays against bots in the page, turned into online matches with one authoritative server per match, Find Match and a matchmaker, while solo play keeps working. Load this first for "make my vibe-coded game multiplayer", "add online play to the game I made with AI", "play this with friends online", "my Lovable/Bolt game needs multiplayer", or which game ideas work online. It checks whether the game holds up with network delay, gets the code out of the AI tool into a repo, moves the rules into one file shared by page and server, and runs a public demo cheaply (matchmaker always on, servers stop fast, free-tier limits). Claude, ChatGPT, Gemini chat games: edgegap-chat-canvas; Grok: edgegap-grok; Astra: edgegap-openai-astra; fal.ai: edgegap-fal; templates: edgegap-threejs; games on Supabase: edgegap-supabase; Manus: edgegap-manus.'
 metadata:
-  version: "0.1.13"
+  version: "0.2.0"
 ---
 
 # Edgegap for vibe-coded games: from single-player to online matches
@@ -85,8 +85,8 @@ Load `edgegap-threejs` and follow its Phases 1 to 5 with this game:
 
 Only these, each with the exact link or value:
 1. An Edgegap account, signed in from the agent's Edgegap MCP connection when it asks (no API token; nothing goes in the game, the repo or chat).
-2. Create the matchmaker in the dashboard from the config file you wrote (give its full path), and start it.
-3. Secrets for the image workflow in GitHub, if CI builds the image.
+2. Only without the MCP: run `node scripts/edgegap-setup.mjs` (from [netcode-sample-threejs-vibe-coded](https://github.com/edgegap/netcode-sample-threejs-vibe-coded)) with their API token in their own shell; it creates and starts the matchmaker from the config file you wrote and prints the URL and token. The dashboard is the manual alternative (give the file's full path). With the MCP you create it yourself (`edgegap-matchmaking` Step 5).
+3. One GitHub secret, `EDGEGAP_API_TOKEN`, if CI builds the image (the workflow issues short-lived registry logins itself).
 4. Play it with someone on another network.
 
 The app version needs no registry login from them: `edgegap_create_app_version` sends `registry_profile: "Edgegap"`; check `registry_credentials_set: true`.

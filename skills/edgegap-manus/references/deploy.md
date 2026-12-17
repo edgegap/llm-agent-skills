@@ -19,9 +19,8 @@ The game's own code never calls the Edgegap API: the backend talks only to the m
 The image must be `linux/amd64`.
 
 **GitHub Actions (default for Manus projects).** Manus syncs the project to a GitHub repository (Manus → GitHub integration; the sync breaks if the repository is renamed or moved on GitHub). Then:
-1. Edgegap dashboard → **Container Registry**: note the project's registry path and its credentials.
-2. GitHub repository → Settings → Secrets and variables → Actions: secrets `EDGEGAP_REGISTRY_USERNAME`, `EDGEGAP_REGISTRY_TOKEN`; variable `EDGEGAP_IMAGE` = `registry.edgegap.com/<project>/<image>`.
-3. Copy `assets/github/edgegap-game-server.yml` to `.github/workflows/`. Each push that touches `game-server/` builds and pushes `<yyyymmdd>-<sha7>`, shown in the run summary.
+1. GitHub repository → Settings → Secrets and variables → Actions: secret `EDGEGAP_API_TOKEN` (an Edgegap API token; the value starts with `token `). The developer types it into GitHub; it never goes through chat.
+2. Copy `assets/github/edgegap-game-server.yml` to `.github/workflows/` and set `IMAGE` to the image name. Each push that touches `game-server/` asks the API for the registry (`POST /v3/container-registry`) and a short-lived push login (`POST /v3/container-registry/short-lived-credentials`), pushes `registry.edgegap.com/<project>/<image>:<YYYYMMDD-HHMM>`, deletes the login, and shows the tag in the run summary.
 
 **Docker on the developer's machine**, with a login from `edgegap_get_registry_credentials` that works for 24 hours (delete it with `edgegap_delete_registry_credentials` after the push):
 ```bash
@@ -39,7 +38,7 @@ Create the application once (e.g. `my-game`), then one version per server build 
 | Field | Value |
 |---|---|
 | Image | `registry.edgegap.com` / `<project>/<image>` / `<tag>` |
-| Registry login | none for registry.edgegap.com: leave it out and `edgegap_create_app_version` sends `registry_profile: "Edgegap"` (MCP 0.17.0+); check `registry_credentials_set: true`. The registry username and token are only for the push (GitHub secrets) |
+| Registry login | none for registry.edgegap.com: leave it out and `edgegap_create_app_version` sends `registry_profile: "Edgegap"` (MCP 0.17.0+); check `registry_credentials_set: true`. Pushes use short-lived logins that are deleted afterwards |
 | vCPU / memory | 0.25 vCPU (256 units) / 512 MB to start; raise if the tick loop lags |
 | Port | `7777`, name `gameport`, protocol **WS**, **TLS Upgrade on** |
 | Env | `JOIN_TOKEN_PUBLIC_KEY` = the public key (not secret) |
@@ -65,15 +64,15 @@ Ask the developer first (free tier: one deployment at a time, and it's free; pai
 2. Player counts: `team_count` and `min/max_team_size` per profile. The `casual` profile drops to 1 player after 30 s, so one person can test; remove that expansion for production if solo matches make no sense.
 3. No `allowed_cors_origins`: only the backend calls the matchmaker.
 4. Check: `python -m json.tool matchmaker-config.json`.
-5. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first). Otherwise Dashboard → **Matchmaker** → Create Matchmaker → name → upload the file → **Create and Start**. "The application configuration is not valid for profile X" means the app name or version doesn't exist or isn't active.
-6. When it's **ONLINE**, the developer copies the **API URL** and **Auth Token** into the Manus backend secrets `EDGEGAP_MATCHMAKER_URL` and `EDGEGAP_MATCHMAKER_TOKEN`.
+5. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first). Otherwise `node scripts/edgegap-setup.mjs` from [netcode-sample-manus-orb-arena](https://github.com/edgegap/netcode-sample-manus-orb-arena) (v3 create, start, `/access`), or Dashboard → **Matchmaker** → Create Matchmaker → name → upload the file → **Create and Start**. "The application configuration is not valid for profile X" means the app name or version doesn't exist or isn't active.
+6. When it's running, the **API URL** and **Auth Token** (from `/access`, the script's output or the dashboard) go into the Manus backend secrets `EDGEGAP_MATCHMAKER_URL` and `EDGEGAP_MATCHMAKER_TOKEN`.
 7. `curl -s -H "Authorization: <auth token>" <API URL>/monitor` answers (DNS can take ~5 minutes after the first start).
 
-Free tier: the matchmaker stops 3 hours after each start; restart it from the list (URL and token stay the same). Paid tiers keep it running and raise rate limits.
+Free tier: the matchmaker stops 3 hours after each start; restart it with `/start`, the MCP or the dashboard (URL and token stay the same). Paid tiers keep it running and raise rate limits.
 
 ## 6. Shipping a new server build
 
 1. Push changes to `game-server/` → the workflow pushes a new tag, the UTC time `YYYYMMDD-HHMM` (e.g. `20261022-1430`).
-2. New app version named with that same tag (Duplicate the previous version in the dashboard and change the name and tag), so anyone can see when the server was last updated. To have the workflow do it, add Edgegap's GitHub Action `edgegap/deploy-action@v0` after the push step, with `api-token: ${{ secrets.EDGEGAP_API_TOKEN }}`, `image: ${{ vars.EDGEGAP_IMAGE }}`, `tag` and `version` both set to `${{ steps.tag.outputs.tag }}`, `registry-username`/`registry-token` from the registry secrets, and `smoke-test: true`. It copies the previous version's settings into the new one. Creating it through the API or MCP instead, copy only the previous version's non-secret settings: its registry login and secret env values read back as `This value is set and encrypted`, so leave the registry login out (the tool sends `registry_profile: "Edgegap"`) and get secret env values from the developer.
+2. New app version named with that same tag (`edgegap_create_app_version`, `POST /v1/app/<app>/version`, or Duplicate in the dashboard), so anyone can see when the server was last updated. To have the workflow do it, add Edgegap's GitHub Action `edgegap/deploy-action@v0` after the push step, with `api-token: ${{ secrets.EDGEGAP_API_TOKEN }}`, `image: ${{ vars.EDGEGAP_IMAGE }}`, `tag` and `version` both set to `${{ steps.tag.outputs.tag }}`, and `smoke-test: true` (no registry inputs: the version uses the `Edgegap` registry profile). It copies the previous version's settings into the new one. Creating it through the API or MCP instead, copy only the previous version's non-secret settings: its registry login and secret env values read back as `This value is set and encrypted`, so leave the registry login out (the tool sends `registry_profile: "Edgegap"`) and get secret env values from the developer.
 3. Matchmaker: **Stop → Edit** `application.version` in every profile **→ Start**. Forgetting this keeps deploying the old build.
 4. If the protocol changed, ship the browser change together with the matchmaker switch, or make the server accept both for a while.

@@ -2,7 +2,7 @@
 name: edgegap-manus
 description: 'Manus + Edgegap: take a game built with Manus (manus.im, Manus Game Dev, a Manus web app or its code on GitHub) online with authoritative dedicated servers on Edgegap. Load this before any Edgegap MCP tool on a Manus project. Two paths. A, no Cloud Computer: when Manus says online multiplayer needs a Cloud Computer, have it build a self-hostable Node.js server instead and run that on Edgegap, one server per match that stops itself (verified on Edgegap). B, a full-stack Manus site: Steam sign-in, backend-owned matchmaking (join/status/cancel/leave, signed join tokens) and the Edgegap matchmaker. Has the Manus prompts, a drop-in self-stop adapter, Dockerfiles, a GitHub Actions build, a matchmaker config and tests. Use for "make my Manus game multiplayer", "Manus asks for a Cloud Computer", "host my Manus game server myself", "port forwarding or ngrok for my Manus game", "Find Match", "Steam login for my web game", or debugging wss, tickets or deployments of a Manus game. Other web games: edgegap-threejs.'
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Edgegap for Manus games: dedicated servers + matchmaking
@@ -76,9 +76,9 @@ Read `references/backend.md`.
 ## Phase 3: Image, registry, one Edgegap deployment
 
 Read `references/deploy.md`.
-1. Registry: the developer copies the registry username and token from the Edgegap dashboard (Container Registry) into GitHub repository secrets; `EDGEGAP_IMAGE` as a repository variable.
+1. Registry: the developer adds one GitHub repository secret, `EDGEGAP_API_TOKEN`; the workflow gets a short-lived registry login from the API on each run and deletes it.
 2. Copy `assets/github/edgegap-game-server.yml` to `.github/workflows/`. Manus pushes to GitHub, the workflow builds `linux/amd64` and pushes a dated tag. (Docker on a machine works too: `references/deploy.md` §2.)
-3. App and version (Edgegap MCP `edgegap_create_app` / `edgegap_create_app_version`, or the dashboard): port `7777`, name `gameport`, protocol **WS**, **TLS Upgrade on**; env `JOIN_TOKEN_PUBLIC_KEY`; 0.25 vCPU / 512 MB to start; registry credentials set.
+3. App and version (Edgegap MCP `edgegap_create_app` / `edgegap_create_app_version`, or the dashboard): port `7777`, name `gameport`, protocol **WS**, **TLS Upgrade on**; env `JOIN_TOKEN_PUBLIC_KEY`; 0.25 vCPU / 512 MB to start; `registry_profile: "Edgegap"` (no stored login).
 4. One test deployment (ask first), then connect with a token minted for its request ID: `node dev-token.mjs <steamId> <request_id>` and `wss://<fqdn>:<external port>`.
 
 ✅ Check: the browser connects over `wss` to the deployment and gets `welcome`; the server logs `1 player(s) connected.`; after you close it, it stops itself (or you stop it by request ID). Don't add the matchmaker on an unproven server.
@@ -87,7 +87,7 @@ Read `references/deploy.md`.
 
 Read `references/deploy.md` §5.
 1. Start from `assets/matchmaker/manus-modes-regions.json`: set `application.name`/`version`, one profile per mode with its player count, the `regions` rule kept as is. No `allowed_cors_origins`: browsers never call the matchmaker.
-2. Dashboard: Matchmaker → Create → upload → Create and Start → copy the **API URL** and **Auth Token** into the backend secrets.
+2. Create and start it with the MCP (`edgegap-matchmaking` Step 5) or the v3 API (`/v3/managed-services/matchmaking/instances`, `/start`, `/access`; the dashboard does the same by hand), then put the **API URL** and **Auth Token** into the backend secrets.
 3. `curl -H "Authorization: <token>" <url>/monitor` answers.
 
 ## Phase 5: End-to-end test and hand-off
@@ -106,7 +106,7 @@ Hand-off: what was built and where, secrets and where each lives, app/version/ma
 - `references/self-host.md`: path A, Manus Game Dev without a Cloud Computer, verified on Edgegap.
 - `references/backend.md`: the browser ↔ backend contract, Steam OpenID, the queue table, player IP, join tokens, every error and what the UI shows.
 - `references/server.md`: moving rules to the server, the WebSocket protocol, lifecycle and self-stop, local testing, porting tips for common browser engines.
-- `references/deploy.md`: registry, GitHub Actions, app version with TLS Upgrade, test deployment, matchmaker config and dashboard, shipping updates, the Edgegap MCP in Manus.
+- `references/deploy.md`: registry, GitHub Actions, app version with TLS Upgrade, test deployment, matchmaker config and creation, shipping updates, the Edgegap MCP in Manus.
 - `references/troubleshooting.md`: symptom → fix.
 - `assets/`: `self-host/` (path A: `edgegap.js` self-stop and matchmaker ticket check, `Dockerfile`, `ws-check.cjs`), `backend/`, `server/`, `client/`, `matchmaker/`, `github/`, `scripts/`, and `manus-prompts.md` (phase-by-phase prompts for Manus users).
 

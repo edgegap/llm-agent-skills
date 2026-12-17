@@ -45,7 +45,7 @@ The rules file is unchanged.
 - `parity.sh` (from `edgegap-containerize` (local-testing guide)): the image run the way Edgegap runs it.
 - `e2e.mjs`: two players through the real matchmaker, a full match on Edgegap, then a check the deployment stopped (three failed requests in a row, since one failure through the TLS proxy can be a blip).
 
-**CI** (`.github/workflows/`): `server-image.yml` builds and pushes the image with a UTC timestamp tag on pushes to `main` (secrets `EDGEGAP_REGISTRY_USERNAME`, `EDGEGAP_REGISTRY_TOKEN`, variable `EDGEGAP_REGISTRY_PROJECT`; the local match it runs first lasts 90 s so a round can finish); `pages.yml` publishes `client/` to GitHub Pages.
+**CI** (`.github/workflows/`): `server-image.yml` builds and pushes the image with a UTC timestamp tag on pushes to `main` (secret `EDGEGAP_API_TOKEN`, short-lived registry login per run; the local match it runs first lasts 90 s so a round can finish); `pages.yml` publishes `client/` to GitHub Pages.
 
 ## Edgegap resources
 

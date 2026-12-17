@@ -2,12 +2,12 @@
 name: edgegap
 description: 'Start here for hosting a game on Edgegap (dedicated servers + matchmaking) when the engine is not Unity, Unreal or Godot, is unknown, or the question is about the platform. Use when someone wants to host or deploy a game server, wants a solo or co-op game always online or uncrackable, asks how players join, wants custom-engine servers, compares hosts, or asks what Edgegap apps, versions, deployments, fleets or matchmakers are, even without saying "hosting". For Unity, load edgegap-unity instead (NGO: edgegap-ngo, FishNet: edgegap-fishnet, PurrNet: edgegap-purrnet, Fusion: edgegap-fusion); Unreal: edgegap-unreal; Godot 4: edgegap-godot; Colyseus: edgegap-colyseus; Cocos: edgegap-cocos; Nakama: edgegap-nakama; Manus: edgegap-manus; Three.js: edgegap-threejs; HTML5/Phaser: edgegap-html5; WASM: edgegap-browser-wasm; vibe-coded: edgegap-vibe-coded; chat game: edgegap-chat-canvas; Grok: edgegap-grok; Astra: edgegap-openai-astra; fal.ai: edgegap-fal; matchmaking: edgegap-matchmaking.'
 metadata:
-  version: "0.54.0"
+  version: "0.55.0"
 ---
 
 # Edgegap
 
-Pack version: 0.54.0
+Pack version: 0.55.0
 
 Edgegap runs dedicated game servers. You push a **Linux container image** of your game server, register it as an **app version**, and ask for a **deployment** near a group of players. Edgegap picks the location with the best ping for that group, starts the container in seconds, and returns a URL (`<id>.pr.edgegap.net`), a public IP, and an external port per internal port. Players connect. The match ends, the server stops, billing stops.
 
@@ -86,7 +86,7 @@ For a Godot 4 game whose server is Godot itself (high-level multiplayer with ENe
 - **App version**: one deployable configuration of that application: image (registry, repository, tag), vCPU and memory, port mapping, env vars, restart policy, max duration. Many versions may point at the same image tag. Editing or duplicating a version needs no rebuild.
 - **Deployment**: one running container, usually one match. Identified by its **request ID** (`ARBITRIUM_REQUEST_ID`, e.g. `f68e011bfb01`). Its URL is always `<request_id>.pr.edgegap.net`.
 - **Port mapping**: the app version declares internal ports with a name (`gameport` by convention) and protocol (UDP, TCP, WS, WSS, HTTP). Each deployment gets a **random external port** for each one. Clients always connect to the external port.
-- **Matchmaker**: a hosted Edgegap service, created in the dashboard from a JSON config. Clients send tickets to its own API; when a match forms it deploys a server and hands every client the address.
+- **Matchmaker**: a hosted Edgegap service, created from a JSON config through the MCP, the API (`/v3/managed-services/matchmaking/instances`) or the dashboard. Clients send tickets to its own API; when a match forms it deploys a server and hands every client the address.
 - **Tags**: labels on a deployment (up to 40 characters each), used to find and filter deployments later.
 - **Private Fleet**: reserved hosts, billed per host per month, for baseline capacity or persistent servers. Egress is free up to 6 TB per host per month (about 18 Mbps sustained); overflow can burst to the public cloud.
 - **Relay**: traffic forwarding for host/client games. Not a game server. Edgegap's managed relays, or a relay server you deploy like any image ([edgegap/server-sample-lightnet-relay](https://github.com/edgegap/server-sample-lightnet-relay)).
@@ -94,7 +94,7 @@ For a Godot 4 game whose server is Godot itself (high-level multiplayer with ENe
 ## Accounts, tokens and money
 
 - **Edgegap API token** (dashboard: User Settings → Tokens). It is organization-wide and cannot be scoped, so it is a password. It lives only in the developer's backend, their CI secret store, or a local MCP server's configuration; the hosted MCP signs in with the Edgegap account instead. Never in a game client, a game server image, a deployment env var, a file in git, or chat output. Header format: `Authorization: token <uuid>`.
-- **Registry credentials** let Docker push and let Edgegap pull. They are secrets too. To push from the conversation, `edgegap_get_registry_credentials` issues a login that works for 24 hours, which you delete after the push; CI keeps a login from the dashboard's Container Registry page.
+- **Registry credentials** let Docker push and let Edgegap pull. They are secrets too. To push from the conversation, `edgegap_get_registry_credentials` issues a login that works for 24 hours, which you delete after the push; CI issues its own short-lived login per run from the `EDGEGAP_API_TOKEN` secret (`edgegap/deploy-action/login` or `POST /v3/container-registry/short-lived-credentials`).
 - **Matchmaker Auth Token** is designed to ship in game clients. It grants no account access.
 - **Free tier**: one deployment at a time, 60-minute deployments, 2 applications, 2 versions, 10 GB registry, at most 1.5 vCPU / 3 GB per deployment, and the matchmaker stops 3 hours after each start. Paid tiers lift these and unlock image caching and detailed metrics.
 - Deployments cost money outside the free tier. Error deployments are not charged.

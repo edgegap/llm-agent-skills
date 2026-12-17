@@ -39,7 +39,7 @@ Then host that server on Edgegap: `references/self-host.md`. No `/edgegap-manus`
 ## 4. Container and Edgegap
 
 ```
-/edgegap-manus Add the Dockerfile and the GitHub Actions workflow that builds game-server/ and pushes it to my Edgegap registry. Then walk me through the Edgegap dashboard: app version with the WS port and TLS Upgrade, a test deployment, and the matchmaker from the skill's config.
+/edgegap-manus Add the Dockerfile and the GitHub Actions workflow that builds game-server/ and pushes it to my Edgegap registry. Then set up Edgegap through the Edgegap MCP or the API (scripts/edgegap-setup.mjs): app version with the WS port and TLS Upgrade, a test deployment, and the matchmaker from the skill's config.
 ```
 
 ## 5. End-to-end test

@@ -2,7 +2,7 @@
 name: edgegap-samples
 description: 'Find the right public Edgegap sample project, SDK or build tool to learn from or copy: a game already running on Edgegap with the same engine, netcode or backend (Unity with Mirror, NGO, FishNet, PurrNet, Photon Fusion or Netcode for Entities; Unreal and Lyra; Godot; Colyseus; Nakama; PlayFab; Three.js; HTML5 and Phaser; Supabase; Cocos; relays), how recently each was updated, which ones are verified and which are outdated, and which Edgegap skill walks through it. Use when someone asks for an Edgegap example, sample, demo, template, starter or reference project, wants to see working code before integrating, or asks whether a sample repo is still current. For the integration steps themselves, load the engine skill the catalog points to (edgegap-unity, edgegap-unreal, edgegap-godot, edgegap-colyseus and so on); for picking a server shape, edgegap.'
 metadata:
-  version: "0.1.18"
+  version: "0.1.19"
 ---
 
 # Edgegap samples
@@ -21,6 +21,7 @@ The full list is in [references/catalog.md](references/catalog.md): every public
 
 - **Check the licence before copying code.** Forks keep their upstream licence (Unity Companion License, Photon's terms, no licence at all for some demos). Photon Fusion samples and Epic's Lyra are licensed content: the Edgegap repos hold only Edgegap's files, and the developer brings the rest from the vendor.
 - **Never reuse a sample's Edgegap resources.** App names, versions, matchmaker URLs and tokens in a sample belong to whoever ran it. The developer creates their own (see `skills/edgegap/references/agent-rules.md`).
+- **Set up through the sample's script.** The web, Node and backend samples, the SDKs and the Nakama plugin ship `scripts/edgegap-setup` (`.mjs`, or `.sh` + `.ps1`): with `EDGEGAP_API_TOKEN` in the developer's shell it creates the registry, pushes with a short-lived login, creates the app and version, and creates, starts and reads the matchmaker or server browser from the repo's committed config (API v3), reusing what already exists. Their CI workflows need only the `EDGEGAP_API_TOKEN` secret.
 - **Branches matter.** Several samples keep the Edgegap work on a branch (`feature/edgegap`, `after`, `lyra-edgegap`) rather than the default branch. The catalog notes them; the default branch of a fork may be the untouched upstream game.
 
 ## Keep the catalog honest

@@ -18,7 +18,7 @@ Client ◀──poll: SEARCHING → MATCH_FOUND → HOST_ASSIGNED {fqdn, public_
 Client ──connect fqdn/public_ip : external port──▶ Dedicated server (env: MM_TICKET_IDS, MM_MATCH_ID, ...)
 ```
 
-- The matchmaker is a hosted service. With the MCP you create and start it (`edgegap-matchmaking` Step 5, ask first); otherwise the developer creates it in the dashboard (§5).
+- The matchmaker is a hosted service. With the MCP you create and start it (`edgegap-matchmaking` Step 5, ask first); otherwise the v3 API (`edgegap-matchmaking` Step 5) or the dashboard (§5).
 - Each profile points at one `application.name` + `application.version`. The app version must exist and be active, so create and test it first.
 - Matchmaker version: `3.3.2` (latest as of 2026-10). `TEAM_FOUND` status is deprecated since 3.3.0; teams are assigned at `MATCH_FOUND`.
 

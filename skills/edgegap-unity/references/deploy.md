@@ -119,7 +119,7 @@ With `FirstPlayerTimeoutSeconds = 120`, the lifecycle script stops a direct depl
 
 ## 7. MCP tool caveats (@edgegap/mcp 0.3.3+, hosted and npm)
 
-- `edgegap_get_registry_credentials` (0.26.0+): a push login that works for 24 hours, for Edgegap sign-in and any API token; delete it with `edgegap_delete_registry_credentials` after the push. Older servers answer `status: "manual_steps_required"`: the developer logs in with the dashboard's Container Registry login.
+- `edgegap_get_registry_credentials` (0.26.0+): a push login that works for 24 hours, for Edgegap sign-in and any API token; delete it with `edgegap_delete_registry_credentials` after the push. Older servers answer `status: "manual_steps_required"`: the developer issues the same short-lived login with their token (`POST /v3/container-registry/short-lived-credentials`, deleted after the push) or uses the dashboard's Container Registry login.
 - `edgegap_list_registry_tags`: image name only.
 - `edgegap_create_app_version`: accepts `tls_upgrade` per WS/HTTP port. Without a registry login it sends `registry_profile: "Edgegap"` for registry.edgegap.com (0.17.0+); for any other private registry it creates the version without a login and gives no warning, so pass that registry's pull login.
 - `edgegap_list_app_versions`: shows `registry_credentials_set` and per-port `tls_upgrade`. Use it to verify the version before deploying.
