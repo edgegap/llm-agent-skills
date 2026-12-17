@@ -2,6 +2,21 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.56.0 (unreleased)
+
+The Unity, Photon Fusion, PlayFab, UGS, Godot and relay samples moved their setup to Edgegap API v3 too: each ships `scripts/edgegap-setup` (`.sh` + `.ps1`, `.mjs` or `.py`) that pushes with a short-lived login, creates the app and version through `/v1/app`, and creates, starts and reads its matchmaker or server browser through `/v3/managed-services/...`, all from the developer's `EDGEGAP_API_TOKEN`. The engine skills now point to those scripts and the API next to the plugin's version form and the dashboard.
+
+- `edgegap-unity` 0.5.0, `edgegap-ngo` 0.5.0, `edgegap-fishnet` 0.6.0, `edgegap-purrnet` 0.6.0: after **Containerize with Docker**, the app and version can come from the API (`POST /v1/app/<app>/version` with `registry_profile: "Edgegap"`) or a sample's setup script (WebGL Mirror Tanks, Mirror Tanks, Boss Room, Ultimate Glove Ball, 2D Space Shooter, MR Tabletop, HashGrid, Incremental); "Creating the matchmaker" leads with the MCP, then the setup script or the v3 calls, with the dashboard as the manual path; work without the MCP runs through the API instead of dashboard clicks; free-tier restarts and cleanup through the API; NGO CI needs only `EDGEGAP_API_TOKEN`. Matchmaker config assets move to `3.3.3`.
+- `edgegap-fusion` 0.5.0: BR200, Simple FPS, Asteroids and Tanknarok each have `scripts/edgegap-setup` for registry, push, app and version without the MCP; the 424 fix names `registry_profile` in the API body.
+- `edgegap-playfab` 0.5.0: SpaceEdge's `scripts/edgegap-setup.mjs` (and MpsSamples' `.sh` / `.ps1`) push and create the app and version, printing the values the Azure Functions need.
+- `edgegap-ugs-matchmaker` 0.3.0: the template repo's `scripts/edgegap-setup` creates the app and version with the port the `EdgegapAllocator` module looks up, and prints the module constants.
+- `edgegap-godot` 0.6.0: matchmaker through the arena shooter's `scripts/edgegap-setup.py` or the v3 calls; the GodotSteam sample's setup script creates the version with `gameport` and `queryport`; config asset on `3.3.3`.
+- `edgegap-relays` 0.2.0: the LightNet relay sample (a relay server deployed like any image, not the managed relays) sets up its version and optional matchmaker through `scripts/edgegap-setup`.
+- `edgegap-server-browser` 0.2.1: MR Tabletop's setup script as the Unity reference (server browser, its URL and server token on the version, then the matchmaker).
+- `edgegap-matchmaking` 0.5.1: setup scripts now cover the Unity and Godot samples; the Megacity Metro backfill run names its setup script.
+- `edgegap-samples` 0.1.20: setup through `scripts/edgegap-setup` for every sample family.
+- `edgegap` 0.56.0 (pack version).
+
 ## 0.55.0 (unreleased)
 
 Every setup step the skills used to send to the dashboard now has an API path, following the public samples and tools that moved to Edgegap API v3: registry pushes with short-lived credentials, apps and versions through `/v1/app`, matchmakers and server browsers through `/v3/managed-services/...`. Each web, Node and backend sample now ships a `scripts/edgegap-setup` that does all of it from the developer's `EDGEGAP_API_TOKEN`, and their CI needs only that one secret. The dashboard stays as the manual alternative.

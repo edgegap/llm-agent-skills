@@ -2,7 +2,7 @@
 name: edgegap-matchmaking
 description: 'Design matchmaking for a game hosted on Edgegap, any engine: choose between Edgegap''s hosted matchmaker, your own allocator on the Deploy API, or a matchmaker you already use (Unity Matchmaker, Nakama, PlayFab, EOS or Steam lobbies, Pragma, AccelByte, Open Match); design the profile (teams, parties, skill, modes, expansions, queue times); place servers near players (ping beacons, player IPs, region and hub pickers); and add backfill (join in progress, replacing leavers, server-owned backfill tickets). Use for "players wait too long", "EU players land on US servers", "let players join a running match", "replace a player who left", "parties in a 4v4 queue", "skill-based matchmaking", "which matchmaker should we use", "leaving Multiplay or GameLift FlexMatch", or matchmaker config questions not tied to one engine''s client code. Engine skills (edgegap-unity, -ngo, -fishnet, -purrnet, -godot, -unreal, -threejs) own their Find Match client code; edgegap-nakama and edgegap-playfab own those integrations.'
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Matchmaking for games on Edgegap
@@ -73,7 +73,7 @@ A backfill is a ticket owned by a running server. It carries the server's addres
 4. Changing the rules, or the app version a profile points at after a new build: `edgegap_restart_matchmaker` with the new configuration. Restarting drops every ticket, group and backfill, so ask first; without `confirm: true` it only previews. Changing the matchmaker's `service_version` needs `edgegap_stop_matchmaker`, `edgegap_update_matchmaker`, then `edgegap_start_matchmaker`. Forgetting the app version after a new build keeps deploying the old build.
 5. Test with two clients, not one. A lone ticket can only form a partial match, and only if the profile allows it.
 
-**Without the MCP: the API.** The same steps are plain HTTP on `https://api.edgegap.com` with the API token in `Authorization` (the value starts with `token `). The web, Node and backend samples and the SDKs have a `scripts/edgegap-setup` (`.mjs`, or `.sh` + `.ps1`) that runs them idempotently from the repo's committed config, e.g. [netcode-sample-threejs-minigames](https://github.com/edgegap/netcode-sample-threejs-minigames/blob/main/scripts/edgegap-setup.mjs); copy one for CI or a backend.
+**Without the MCP: the API.** The same steps are plain HTTP on `https://api.edgegap.com` with the API token in `Authorization` (the value starts with `token `). The samples (web, Node, backend, Unity, Godot) and the SDKs have a `scripts/edgegap-setup` (`.mjs`, `.py`, or `.sh` + `.ps1`) that runs them idempotently from the repo's committed config, e.g. [netcode-sample-threejs-minigames](https://github.com/edgegap/netcode-sample-threejs-minigames/blob/main/scripts/edgegap-setup.mjs); copy one for CI or a backend.
 
 ```bash
 API=https://api.edgegap.com/v3/managed-services/matchmaking/instances

@@ -18,7 +18,7 @@ Contents
   claude mcp add --transport http edgegap https://mcp.edgegap.com/mcp --scope user
   ```
   then `/mcp` → `edgegap` → sign in with their Edgegap account (they pick the organization and approve what the connection may do; no API token is pasted anywhere). Claude Desktop and claude.ai: Settings → Connectors → add a custom connector with that URL, connect, sign in. An old entry that still sends an `Authorization` header is refused: `claude mcp remove edgegap --scope user`, add it again, sign in.
-- Without MCP, guide the developer through the dashboard and ask them to paste results.
+- Without MCP, the developer runs the API with their own token: Incremental's `scripts/edgegap-setup.ps1` / `.sh` does registry, short-lived login, push, app, version and matchmaker in one idempotent run (raw calls: `edgegap-matchmaking` Step 5). The dashboard does the same by hand. Either way they paste only non-secret results.
 
 ## 2. Build the Linux dedicated server and clients
 
@@ -51,6 +51,8 @@ Push: `edgegap_get_registry_credentials` (`image_name`, `tag`, a `label` naming 
 ## 4. App and app version
 
 **Plugin (preferred):** **Upload image and Create app version** creates the application if needed and opens the dashboard's version form with the version name, image and tag filled in. The developer replaces the default port with `gameport` and the game's port and protocol, makes sure the registry login is set (a Registry Profile, or the Container Registry username and token), and saves. **Rebuild from Source** later does build, image, push and opens the form again. Registry tokens get rotated: if saving or `verify_image` fails with `Unable to login with the given credentials`, the stored login is stale; create a new version through `edgegap_create_app_version` without a login (it sends `registry_profile: "Edgegap"`), or re-enter it from the Container Registry page.
+
+**API (no MCP, or no form):** `POST /v1/app` once, then `POST /v1/app/<app>/version` with the fields in the table below, `"registry_profile": "Edgegap"` and no registry login. [netcode-game-sample-unity-purrnet-incremental](https://github.com/edgegap/netcode-game-sample-unity-purrnet-incremental) ships this as `scripts/edgegap-setup.ps1` / `.sh` (`-Image purrnet-incremental:<tag>` after **Containerize with Docker**): registry, short-lived login, push (credentials deleted after), app, version named after the tag, then the matchmaker from `matchmaker-config.json`. It reads `EDGEGAP_API_TOKEN` from the shell and reuses what exists; `-App` / `--app` and `-Name` / `--name` rename the app and matchmaker for another game; set the port in its version body to the game's first.
 
 **MCP:** `edgegap_list_apps` first (free tier: 2 apps, 2 versions). `edgegap_create_app` if needed, then `edgegap_create_app_version`:
 

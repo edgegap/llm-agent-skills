@@ -4,7 +4,7 @@ Contents
 1. How it fits together
 2. The config
 3. Expansion stages, lone tickets and testing
-4. Creating the matchmaker in the dashboard
+4. Creating the matchmaker
 5. Ticket ↔ profile contract
 6. What the server receives
 7. Shipping a new build
@@ -22,10 +22,10 @@ Client ──Bayou wss://fqdn:external  /  Tugboat public_ip:external──▶ F
 ## 2. The config
 
 Start from `assets/matchmaker/casual-webgl.json`:
-- `version` `3.3.2`, `inspect: true` for development (turn off for live), `max_deployment_retry_count: 3`.
+- `version` `3.3.3`, `inspect: true` for development (turn off for live), `max_deployment_retry_count: 3`.
 - `allowed_cors_origins`: every origin that serves a WebGL build, exact scheme + host + port, no path (e.g. `http://localhost:8080`, `https://<user>.itch.io`, `https://html-classic.itch.zone`).
 - Profile `casual`: one team of 2-4 players (`player_count` rule), tickets expire after 30 s (`ticket_expiration_period: "30s"`, so a developer testing alone isn't left waiting 5 minutes), and no expansion stage: `min_team_size` below `max_team_size` already allows partial matches (§3). A match never starts with fewer players than the developer asked for. Only lower `min_team_size` in an expansion when the developer explicitly wants solo or smaller matches, and never below the game's real minimum (a race or duel with one player is not a match).
-- `application.name` / `version`: the app and version from Phase 4. They must exist and be active, or the dashboard rejects the config.
+- `application.name` / `version`: the app and version from Phase 4. They must exist and be active, or Edgegap rejects the config.
 
 Desktop-only (Tugboat) games can add a `latencies` rule for better placement; the client must then send beacons (`UseLatencyBeacons = true`). Never for WebGL, which can't ping beacons. Save the result as `matchmaker-config.json` in the project root.
 
@@ -37,15 +37,14 @@ In the original FishNet run (with a `min_team_size: 1` expansion at 30 s that th
 - Run the end-to-end test with **two clients** (two browser tabs, or two builds).
 - Keep `ticket_expiration_period` at `30s` (the template's value) so a lone or partial ticket is matched or cancelled within 30 s instead of 5 minutes, and keep every expansion key below it. The client shows "try again" on `CANCELLED`.
 
-## 4. Creating the matchmaker in the dashboard
+## 4. Creating the matchmaker
 
-With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first). Otherwise guide the developer:
-1. https://app.edgegap.com/matchmaker-management-v2/matchmakers/list → **Create Matchmaker**, a name like `mygame-dev`, upload `matchmaker-config.json`.
-2. `The application configuration is not valid for profile X`: the app name/version doesn't match an active version. `Docker image ... is not cached` is only a warning on the free tier.
-3. **Create and Start**. When ONLINE, copy the **API URL** and **Auth Token**. The Auth Token is client-safe and grants no account access.
-4. DNS can take ~5 minutes: `curl -s -H "Authorization: <auth token>" <API URL>/monitor` until it answers. The token is sent raw, with no `Bearer` or `token` prefix.
+With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first). Without it, the API does the same with the developer's `EDGEGAP_API_TOKEN`: HashGrid's `scripts/edgegap-setup.ps1` / `.sh` (`-Only matchmaker` / `--only matchmaker` skips the push) creates a free matchmaker from `matchmaker-config.json` (or reuses the one with the same name), starts it and prints the **API URL** and **Auth Token** it reads from `/access`. The raw calls (create, `/start`, `/access`) are in `edgegap-matchmaking` Step 5. The dashboard does the same by hand: **Matchmaker → Create Matchmaker**, upload the file, **Create and Start**, copy the API URL and Auth Token.
+- `The application configuration is not valid for profile X` (any path): the app name or version doesn't match an active version. `Docker image ... is not cached` is only a warning on the free tier.
+- The Auth Token is client-safe and grants no account access; it is not the Edgegap API token.
+- DNS can take ~5 minutes after the first start: `curl -s -H "Authorization: <auth token>" <API URL>/monitor` until it answers. The token is sent raw, with no `Bearer` or `token` prefix.
 
-Then set them on `EdgegapMatchmakingClient` (`BaseUrl`, `AuthToken`), or rerun `EdgegapSceneSetup` with `-edgegapBaseUrl` and `-edgegapAuthToken`. Free-tier matchmakers stop 3 hours after each start; restart from the list, the URL and token stay the same. To delete the app or version later, delete the matchmaker first.
+Then set them on `EdgegapMatchmakingClient` (`BaseUrl`, `AuthToken`), or rerun `EdgegapSceneSetup` with `-edgegapBaseUrl` and `-edgegapAuthToken`. Free-tier matchmakers stop 3 hours after each start; start it again (`POST .../instances/<id>/start`, the setup script, or the dashboard) and the URL and token stay the same. To delete the app or version later, delete the matchmaker first (stop, then delete).
 
 ## 5. Ticket ↔ profile contract
 

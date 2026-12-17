@@ -8,7 +8,7 @@ Contents
 5. Shutdown
 6. Edge cases
 
-Verified end to end on Edgegap with the Megacity Metro sample (Unity Netcode for Entities, `EdgegapBackfillSystem.cs` in https://github.com/edgegap/netcode-game-sample-unity-dots-ecs-mobile-megacity-metro, Edgegap Unity SDK 3.5.5, 2026-10-21): two clients matched, a third queued later went from `SEARCHING` straight to `HOST_ASSIGNED` on the same deployment and joined, and the server closed its backfills before stopping. Unity projects can use that file or the SDK's `MatchmakingBackfill` sample. The TypeScript loop below follows the same logic for other engines; check it with a test matchmaker.
+Verified end to end on Edgegap with the Megacity Metro sample (Unity Netcode for Entities, `EdgegapBackfillSystem.cs` in https://github.com/edgegap/netcode-game-sample-unity-dots-ecs-mobile-megacity-metro, set up by its `scripts/edgegap-setup.ps1` / `.sh`, which also writes the matchmaker URL and token onto the app version so the server can open backfills; Edgegap Unity SDK 3.5.5, 2026-10-21): two clients matched, a third queued later went from `SEARCHING` straight to `HOST_ASSIGNED` on the same deployment and joined, and the server closed its backfills before stopping. Unity projects can use that file or the SDK's `MatchmakingBackfill` sample. The TypeScript loop below follows the same logic for other engines; check it with a test matchmaker.
 
 ## 1. When to use it
 

@@ -2,7 +2,7 @@
 name: edgegap-fusion
 description: 'Photon Fusion 2 + Edgegap: run a Unity game built on Photon Fusion as a dedicated server on Edgegap, verified end to end with Photon''s BR200 Battle Royale and Simple FPS samples. Load this before using any Edgegap MCP tool on a Fusion project (Assets/Photon/Fusion, NetworkRunner, StartGameArgs, GameMode.Server, PhotonAppSettings, TPSBR, BR200, SimpleFPS). It has a drop-in BR200 kit that changes no sample code (server build with preflight checks, Dockerfile, start script mapping Edgegap variables to command-line options, Photon region, self-stop), a Simple FPS kit joining from its Party menu (guides/simplefps), headless test clients logging the connection type, and fixes: Loader IP 127.0.0.1 forcing Photon relays, public IP failing to bind, IL2CPP on the server, Linux toolchain and App ID/AppVersion/region mismatches. Use when a Fusion dev wants dedicated servers, "host BR200", "CT shows Relayed", GameNotFound. Other Unity netcodes: edgegap-unity, edgegap-ngo, edgegap-fishnet, edgegap-purrnet.'
 metadata:
-  version: "0.4.1"
+  version: "0.5.0"
 ---
 
 # Edgegap for Photon Fusion 2: dedicated servers
@@ -62,7 +62,7 @@ Read `references/deploy.md` §2-3.
 
 Read `references/deploy.md` §6.
 1. Log in with the short-lived login from `edgegap_get_registry_credentials`; push with `scripts/package.sh registry.edgegap.com/<project>/br200 <new-tag>`; after `edgegap_list_registry_tags` shows the tag, `edgegap_delete_registry_credentials`.
-2. App version: port `7777` UDP named `gameport` (`to_check: false`), 1 vCPU / 2 GB to start, max duration 60, restart policy `never` where you can set it. No registry login: the tool sends `registry_profile: "Edgegap"`; check `registry_credentials_set: true`.
+2. App version: port `7777` UDP named `gameport` (`to_check: false`), 1 vCPU / 2 GB to start, max duration 60, restart policy `never` where you can set it. No registry login: the tool sends `registry_profile: "Edgegap"`; check `registry_credentials_set: true`. Without the MCP, the sample repo's `scripts/edgegap-setup.ps1` / `.sh` does the same with the developer's `EDGEGAP_API_TOKEN`: registry, short-lived login, push (credentials deleted after), app and version through `/v1/app`, idempotent ([BR200 kit repo](https://github.com/edgegap/netcode-game-sample-photon-fusion2-battleroyale-200): `./scripts/edgegap-setup.sh --image br200-edgegap:local` after `scripts/package.sh`).
 3. `edgegap_deploy` with the players' IPs and a test tag → `edgegap_wait_for_deployment` → logs. The first two lines are the kit's: `bind=0.0.0.0:7777/udp public=<ip>:<port>` and `photon_region=<code> (nearest to <city>)`.
 
 ## Phase 4: Two clients and the connection type

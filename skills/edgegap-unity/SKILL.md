@@ -2,7 +2,7 @@
 name: edgegap-unity
 description: 'Unity + Edgegap: get a Unity multiplayer game online with dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on a Unity project: it has the Unity workflow, tested C# templates (matchmaker client, server self-stop), Linux server build, Dockerfile, matchmaker config and fixes for known pitfalls. Use when a Unity dev wants online play: "put my game online", "play with people over the internet", "works on LAN/same wifi but not online", "nobody should have to host", "click Play and get matched", how Fall Guys/Among Us match players, servers for a playtest, "where do I start with servers". Also for Mirror host/client games moving to dedicated servers, WebGL multiplayer, or debugging Edgegap deployments, ports or matchmaking for a Unity game. Use even for beginners who never say Edgegap, servers or Docker. Not for NGO (edgegap-ngo), FishNet (edgegap-fishnet), PurrNet (edgegap-purrnet) or Fusion (edgegap-fusion) projects, Unreal (edgegap-unreal), Godot or non-game backends.'
 metadata:
-  version: "0.4.1"
+  version: "0.5.0"
 ---
 
 # Edgegap for Unity: dedicated servers + matchmaking
@@ -59,7 +59,7 @@ Read `references/deploy.md` §1-2. Make sure the developer has an account, Docke
 Copy `assets/docker/.dockerignore` to the project root (the plugin's Docker context is the project root; without it Docker sends the whole project). Then the developer opens **Tools → Edgegap Server Hosting** and goes top to bottom:
 1. **Sign in with Edgegap** → **Build server** → **Containerize with Docker** (Image Name; empty tag = UTC timestamp).
 2. **Test Your Server Locally**: Optional Docker Run Parameters `-p <port>:<port>/udp (WebSocket: -p <port>:<port>)` → **Deploy local container**; connect a client to `127.0.0.1:<listen port>`; **Terminate**.
-3. **Upload image and Create app version** (Application Name). It pushes and opens the dashboard version form: replace the default port with `gameport` / `<listen port>` / the transport's protocol (`WS` with TLS Upgrade on for WebGL), make sure the registry login is set (a Registry Profile, or the Container Registry username and token), save.
+3. **Upload image and Create app version** (Application Name). It pushes and opens the dashboard version form: replace the default port with `gameport` / `<listen port>` / the transport's protocol (`WS` with TLS Upgrade on for WebGL), make sure the registry login is set (a Registry Profile, or the Container Registry username and token), save. Through the API instead: after **Containerize with Docker**, a `scripts/edgegap-setup.ps1` / `.sh` like the Mirror samples' (WebGL Mirror Tanks, Mirror Tanks) pushes with a short-lived login and creates the app and version (`registry_profile: "Edgegap"`) with the developer's `EDGEGAP_API_TOKEN` (`references/deploy.md` §5).
 
 No Editor (CI, or you run it): the same steps from the command line in `references/deploy.md` §2-4.
 
@@ -78,7 +78,7 @@ No Editor (CI, or you run it): the same steps from the command line in `referenc
 Read `references/matchmaker.md`.
 1. Design the profile from the answers in Phase 0. Keep `min_team_size` at the game's real minimum: no expansion that lowers it unless the developer explicitly wants solo or smaller matches. `min_team_size < max_team_size` already allows partial matches: don't add an expansion stage for them (expansions cost the matchmaker a lot of performance; `references/matchmaker.md`). Keep `ticket_expiration_period` at `30s`. Plan the first test with two clients.
 2. Start from `assets/matchmaker/*.json`. For WebGL pass `allowed_cors_origins` (every origin that serves the build, e.g. `http://localhost:8080`). Validate the JSON and save it as `matchmaker-config.json` in the project root.
-3. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`), or walk the developer through the dashboard (§5): Create Matchmaker → upload → Create and Start → copy **API URL** + **Auth Token**.
+3. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the project's `scripts/edgegap-setup` (copied from WebGL Mirror Tanks') or the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`), or walk the developer through the dashboard (§5): Create Matchmaker → upload → Create and Start → copy **API URL** + **Auth Token**.
 4. Check `GET <API URL>/monitor` with the token responds (DNS can take ~5 min).
 
 ✅ Check: monitor is healthy.
@@ -103,7 +103,7 @@ Hand-off summary: what was built, where the files are, the app/version/matchmake
 
 - `references/netcode.md`: netcode choice, host/client → dedicated conversion, port/protocol table, adapter code for NGO/Mirror/FishNet, WebGL, local testing.
 - `references/deploy.md`: MCP connection and token handling, prerequisites, server build commands, Docker/registry, app version fields, direct deploy, MCP caveats, free tier.
-- `references/matchmaker.md`: config schema, templates, dashboard steps, ticket/profile contract, injected env vars, matchmaker troubleshooting.
+- `references/matchmaker.md`: config schema, templates, creating it (MCP, API, setup script or dashboard), ticket/profile contract, injected env vars, matchmaker troubleshooting.
 - `references/troubleshooting.md`: symptom → fix tables for build, Docker, deployment, connection, SDK quirks.
 - `assets/unity/`: drop-in C# (matchmaking client, server lifecycle, DTOs, link.xml). `assets/unity/Editor/`: `EdgegapPluginBuild` (command-line plugin server build), `EdgegapClientBuild` (test clients) and `EdgegapSceneSetup` (adds/configures the components from the command line). `assets/docker/.dockerignore` (the Dockerfile is the plugin's). `assets/matchmaker/`: config templates.
 

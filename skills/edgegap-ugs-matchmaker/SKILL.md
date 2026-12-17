@@ -2,7 +2,7 @@
 name: edgegap-ugs-matchmaker
 description: 'Unity Gaming Services (UGS) Matchmaker + Edgegap: keep Unity Matchmaker queues and pools and have each match start its own Edgegap dedicated server near the players, through the EdgegapAllocator Cloud Code module (Matchmaker_AllocateServer deploys, Matchmaker_PollAllocation returns IP:port to the tickets). Load this before using any Edgegap MCP tool on a Unity project that uses com.unity.services.matchmaker or MatchmakeSessionAsync, has .mmq queue files, ugs deploy, Cloud Code hosting, or is leaving Multiplay Hosting (MultiplayService, server query, allocation payload). Covers deploying the module with the UGS CLI, the EDGEGAP_API_TOKEN secret, app/version/port constants, the queue''s Cloud Code hosting, player_ip in ticket custom data, the client ticket flow, MATCH_ID and self-stop on the server. A new game with no matchmaker: edgegap-matchmaking + edgegap-unity. PlayFab: edgegap-playfab. Choosing a matchmaker: edgegap-matchmaking.'
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Edgegap for Unity Matchmaker (UGS): Unity matches players, Edgegap runs the match
@@ -55,7 +55,7 @@ Ask in one message only what you couldn't infer: the UGS project and environment
 Use `edgegap-unity` (or the netcode's skill) for this phase; nothing here is UGS-specific.
 1. Headless Linux server that listens on a fixed internal port on `0.0.0.0` and starts without a player. Build it with the Edgegap Unity plugin (`edgegap-unity`, its plugin build), not a hand-written Dockerfile.
 2. Self-stop when nobody joins and when the match ends (`EdgegapServerLifecycle.cs` from `edgegap-unity` works on deployments started by this module: it handles deployments with no Edgegap matchmaker variables). Read `MATCH_ID` if the server needs the UGS match ID (`references/unity.md` §3).
-3. Image, then app version with the game port named **`gameport`** (the module looks the port up by name), the netcode's protocol (UDP for most), 0.5 vCPU / 1 GB to start. Name the image tag and version with a UTC timestamp.
+3. Image, then app version with the game port named **`gameport`** (the module looks the port up by name), the netcode's protocol (UDP for most), 0.5 vCPU / 1 GB to start. Name the image tag and version with a UTC timestamp. With the MCP: `edgegap_get_registry_credentials`, push, `edgegap_create_app_version`. Without it, Edgegap's template repo has `scripts/edgegap-setup.sh` / `.ps1`: `--image my-server:local --app <ApplicationName> --port 7777 --protocol UDP` creates the registry, pushes with a short-lived login, creates the app and the version through the API with the developer's `EDGEGAP_API_TOKEN`, and prints the `ApplicationName` / `VersionName` / `PortName` to set in `EdgegapAllocator.cs`.
 4. `edgegap_deploy` near the developer, `edgegap_wait_for_deployment`, connect one client by hand to `public_ip` + external port, `edgegap_stop_deployment`.
 
 ✅ Check: a client played on an Edgegap deployment that you started by hand.
@@ -90,7 +90,7 @@ Read `references/unity.md` §1.
 3. Watch: ticket created → Cloud Code log for `Matchmaker_AllocateServer` → an Edgegap deployment tagged `ugs-matchmaker` near the players → `Found` with an IP and port → both connect → match → the deployment stops on its own.
 4. Debug with `references/troubleshooting.md` until this passes, then record the date, Unity and package versions, netcode and result.
 
-Hand-off: what runs where (UGS project/environment, queue and pool, the module and which commit of Unity's repo, the Edgegap app and version), how to ship a new server build (push a new timestamped tag, create the version, change `VersionName`, redeploy the module), where the logs are (Cloud Code logs in the Dashboard, Edgegap deployment logs), and the limits: Status API 20 requests/s per organization, one deployment at a time on the free tier.
+Hand-off: what runs where (UGS project/environment, queue and pool, the module and which commit of Unity's repo, the Edgegap app and version), how to ship a new server build (push a new timestamped tag and create the version, e.g. with `scripts/edgegap-setup`, change `VersionName`, redeploy the module), where the logs are (Cloud Code logs in the Dashboard, Edgegap deployment logs), and the limits: Status API 20 requests/s per organization, one deployment at a time on the free tier.
 
 ## Reference files
 

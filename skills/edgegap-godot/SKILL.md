@@ -2,7 +2,7 @@
 name: edgegap-godot
 description: 'Godot 4 + Edgegap: take a Godot multiplayer game (MultiplayerAPI, @rpc, ENetMultiplayerPeer, WebSocketMultiplayerPeer, MultiplayerSpawner, netfox) to dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on a Godot project (project.godot, .gd, .tscn, export_presets.cfg). It has tested GDScript templates (a server lifecycle autoload that waits for the matched players and stops its own deployment, a matchmaker client and Find Match button), the Edgegap Godot plugin build (export, image, push from the editor), app version ports (UDP for ENet, WS + TLS Upgrade for web and wss), matchmaker config, and fixes for Godot pitfalls: empty server logs, export allowlists that drop new scripts, join validation that silently blocks matched players. Use when a Godot dev wants online play: "host my Godot game", "nobody should host", "Find Match button", "Godot web multiplayer", or is debugging Godot deployments, ports or matchmaking on Edgegap.'
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Edgegap for Godot 4: dedicated servers + matchmaking
@@ -86,7 +86,7 @@ Read `references/matchmaker.md`.
 
 **Steam games (GodotSteam):** a GodotSteam Server build that logs on to Steam and checks players' auth tickets still builds from the plugin's dock, with the dock's **Dockerfile path** set to the project's own Dockerfile (the plugin's default drops the GDExtension `.so` files and has no `steamclient.so`), and needs `run_callbacks()` on the headless server. Read `references/godotsteam.md`; sample: [server-sample-godotsteam-dedicated-server](https://github.com/edgegap/server-sample-godotsteam-dedicated-server).
 1. `assets/matchmaker/casual.json` (2-4 players, no expansion stage, tickets expire after 30 s) with the app name and version. Web clients: add `allowed_cors_origins`. Save as `matchmaker-config.json` in the project root and give the developer its full path.
-2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`), or the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
+2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`; the arena shooter's `scripts/edgegap-setup.py` runs it from the repo's config), or the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
 3. `GET <API URL>/monitor` with the token answers.
 
 ## Phase 6: Client integration
@@ -110,7 +110,7 @@ Hand-off: what was built and where, app/version/matchmaker names, how to ship a 
 
 - `references/godot.md`: reading the project, transports and ports, host → dedicated server, wiring the templates, logs, exports and allowlists, web exports, validating joiners.
 - `references/deploy.md`: MCP connection, the plugin's build and its command-line equivalent, a local test with simulated Edgegap variables, app version ports (UDP / WS + TLS Upgrade), direct deploy, env vars.
-- `references/matchmaker.md`: config, dashboard steps, the `/tickets` contract, injected variables, expansion stages, CORS for web clients.
+- `references/matchmaker.md`: config, creating it (MCP, API, setup script or dashboard), the `/tickets` contract, injected variables, expansion stages, CORS for web clients.
 - `references/troubleshooting.md`: symptom → fix tables.
 - `assets/godot/edgegap/`: `edgegap_settings.gd` (`EdgegapGameSettings`), `edgegap_server.gd` (autoload), `edgegap_matchmaker.gd`, `edgegap_find_match_button.gd`. `assets/godot/export_presets.server.cfg` (the plugin's preset, for allowlists and headless exports), `assets/docker/.dockerignore`, `assets/matchmaker/`.
 

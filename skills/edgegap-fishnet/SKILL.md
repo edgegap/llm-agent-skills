@@ -2,7 +2,7 @@
 name: edgegap-fishnet
 description: 'FishNet (Fish-Networking) + Edgegap: take a Unity game built on FishNet to dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on a FishNet project (Assets/FishNet, Tugboat, Bayou, Multipass, ServerManager, NetworkHudCanvas). It has FishNet-ready C# templates verified on Edgegap (matchmaker client, server self-stop, scene-change persistence), the Start On Headless and WebGL/Bayou wss setup, port 7770 app version, Dockerfile, matchmaker config and fixes for known pitfalls, including the SDK JSON bug on Unity before 2022.3. Use when a FishNet dev wants online play: "host my FishNet game", "players should not host", "works on LAN but not online", "Find Match button", "FishNet WebGL on Edgegap", moving off the old FishNet Edgegap samples that call the API from the client, or debugging FishNet deployments, ports or matchmaking. Other Unity netcodes (NGO, Mirror): edgegap-unity.'
 metadata:
-  version: "0.5.1"
+  version: "0.6.0"
 ---
 
 # Edgegap for FishNet: dedicated servers + matchmaking
@@ -57,7 +57,7 @@ Make sure the developer has an Edgegap account, Docker running, and the Unity **
 Copy `assets/docker/.dockerignore` to the project root (the plugin's Docker context is the project root; without it Docker sends the whole project). Then the developer opens **Tools → Edgegap Server Hosting** and goes top to bottom:
 1. **Sign in with Edgegap** → **Build server** → **Containerize with Docker** (Image Name; empty tag = UTC timestamp).
 2. **Test Your Server Locally**: Optional Docker Run Parameters `-p 7770:7770 (Tugboat: -p 7770:7770/udp)` → **Deploy local container**; connect a client to `127.0.0.1:7770`; **Terminate**.
-3. **Upload image and Create app version** (Application Name). It pushes and opens the dashboard version form: replace the default port with `gameport` / `7770` / **WS** with TLS Upgrade on for Bayou, **UDP** for Tugboat, make sure the registry login is set (a Registry Profile, or the Container Registry username and token), save.
+3. **Upload image and Create app version** (Application Name). It pushes and opens the dashboard version form: replace the default port with `gameport` / `7770` / **WS** with TLS Upgrade on for Bayou, **UDP** for Tugboat, make sure the registry login is set (a Registry Profile, or the Container Registry username and token), save. Through the API instead: after **Containerize with Docker**, a `scripts/edgegap-setup.ps1` / `.sh` like the HashGrid sample's pushes with a short-lived login and creates the app and version (`gameport` 7770 WS with TLS Upgrade, `registry_profile: "Edgegap"`) with the developer's `EDGEGAP_API_TOKEN` (`references/deploy.md` §4).
 
 No Editor (CI, or you run it): the same steps from the command line in `references/deploy.md` §2-4.
 
@@ -75,7 +75,7 @@ No Editor (CI, or you run it): the same steps from the command line in `referenc
 
 Read `references/matchmaker.md`.
 1. Start from `assets/matchmaker/casual-webgl.json` (2-4 players, no latency rule, no expansion stage: `min_team_size` below `max_team_size` already allows partial matches; keep `ticket_expiration_period` at `30s` so they come quickly). Set `application.name`/`version`, and `allowed_cors_origins` for every WebGL origin.
-2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`), or walk the developer through the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
+2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the project's `scripts/edgegap-setup` (copied from HashGrid's) or the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`), or walk the developer through the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
 3. `GET <API URL>/monitor` with the token answers (DNS can take ~5 min).
 
 ## Phase 6: Client integration
@@ -98,7 +98,7 @@ Hand-off: what was built and where, app/version/matchmaker names, how to ship a 
 
 - `references/fishnet.md`: FishNet server conversion, transports and ports, Start On Headless, scene changes, WebGL/Bayou, removing client-side API calls, FishNet 2.x/3.x notes.
 - `references/deploy.md`: MCP connection, server build, Docker and registry, app version for 7770, direct deploy and probes.
-- `references/matchmaker.md`: config, dashboard steps, ticket contract, injected variables, why partial matches need no expansion stage, the lone-ticket quirk.
+- `references/matchmaker.md`: config, creating it (MCP, API, setup script or dashboard), ticket contract, injected variables, why partial matches need no expansion stage, the lone-ticket quirk.
 - `references/troubleshooting.md`: the SDK version Unity before 2022.3 needs, and symptom → fix tables.
 - `assets/unity/`: FishNet-ready `EdgegapMatchmakingClient`, `EdgegapServerLifecycle`, `EdgegapPersistence`, DTOs, `link.xml`; `Editor/` build and scene tools; `Examples/MatchmakingSystem.cs` menu bridge. `assets/docker/`: Dockerfile + .dockerignore. `assets/matchmaker/`: config template.
 

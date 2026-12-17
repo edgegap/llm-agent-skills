@@ -2,7 +2,7 @@
 name: edgegap-server-browser
 description: 'Let players browse and pick a game server on Edgegap with its hosted Server Browser, any engine: set the server browser up through the Edgegap MCP (templates, dry run, create, start, URL and tokens), make each game server register, keep itself alive, publish its slots and seats and confirm players, make clients list and filter servers and reserve seats, and keep servers ready ahead of demand with scaling policies. Use for "server list", "let players pick a server", "persistent or always-on servers players can join", "seat reservations", "join a running server by mode or map", "keep N servers warm", or server browser config, token and scaling policy questions. Matchmaking (players are grouped and sent to a server they did not pick) is edgegap-matchmaking.'
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Server browser for games on Edgegap
@@ -39,7 +39,7 @@ Ask when the game would fit both: the two are separate services, and a game rare
 4. `edgegap_get_server_browser_access` returns the URL and two tokens. The **client token** may ship in game clients. The **server token** goes only to game servers: anyone holding it can list, change or delete every server. Neither is the Edgegap API token.
 5. `edgegap_get_server_browser_openapi` returns the exact routes and shapes this server browser serves. Read it before writing client or server calls instead of guessing them.
 
-A config change needs `edgegap_stop_server_browser`, `edgegap_update_server_browser`, then `edgegap_start_server_browser`. Stopping and restarting drop every listing and reservation (servers must register again), so ask first; without `confirm: true` they only preview. Without the MCP, the same calls are on the API: `POST /v3/managed-services/server-browser/instances` (`"tier": "free"`, `"location": null`, `"service_version": "1.3.1"`, `config`), `/start`, then `/access` for `url`, `client_token` and `server_token`; stop before `DELETE`. Free tier: 3 server browsers per organization, stopped ones included. [sdk-js-sessions-matchmaker-server-browser](https://github.com/edgegap/sdk-js-sessions-matchmaker-server-browser) has a `scripts/edgegap-setup.mjs` that does it idempotently. The dashboard is the manual alternative.
+A config change needs `edgegap_stop_server_browser`, `edgegap_update_server_browser`, then `edgegap_start_server_browser`. Stopping and restarting drop every listing and reservation (servers must register again), so ask first; without `confirm: true` they only preview. Without the MCP, the same calls are on the API: `POST /v3/managed-services/server-browser/instances` (`"tier": "free"`, `"location": null`, `"service_version": "1.3.1"`, `config`), `/start`, then `/access` for `url`, `client_token` and `server_token`; stop before `DELETE`. Free tier: 3 server browsers per organization, stopped ones included. [sdk-js-sessions-matchmaker-server-browser](https://github.com/edgegap/sdk-js-sessions-matchmaker-server-browser) has a `scripts/edgegap-setup.mjs` that does it idempotently; for a Unity game server, [netcode-game-sample-unity-ngo-mr-tabletop](https://github.com/edgegap/netcode-game-sample-unity-ngo-mr-tabletop)'s `scripts/edgegap-setup.mjs` creates the server browser, puts its URL and server token on the app version, then creates the matchmaker. The dashboard is the manual alternative.
 
 ## Step 3: the game server registers itself
 

@@ -1,11 +1,11 @@
-# Edgegap matchmaker: config, dashboard, client contract
+# Edgegap matchmaker: config, creation, client contract
 
 Contents
 1. How it fits together
 2. Designing the profile (questions to ask)
 3. Config schema essentials
 4. Templates
-5. Creating the matchmaker in the dashboard (guide the developer)
+5. Creating the matchmaker without the MCP (API, setup script, dashboard)
 6. Ticket ↔ profile contract (the #1 source of 400s)
 7. What the server receives
 8. Matchmaker troubleshooting
@@ -18,9 +18,9 @@ Client ◀──poll: SEARCHING → MATCH_FOUND → HOST_ASSIGNED {fqdn, public_
 Client ──connect fqdn/public_ip : external port──▶ Dedicated server (env: MM_TICKET_IDS, MM_MATCH_ID, ...)
 ```
 
-- The matchmaker is a hosted service. With the MCP you create and start it (`edgegap-matchmaking` Step 5, ask first); otherwise the v3 API (`edgegap-matchmaking` Step 5) or the dashboard (§5).
+- The matchmaker is a hosted service. With the MCP you create and start it (`edgegap-matchmaking` Step 5, ask first); otherwise the v3 API, a sample's `scripts/edgegap-setup`, or the dashboard (§5).
 - Each profile points at one `application.name` + `application.version`. The app version must exist and be active, so create and test it first.
-- Matchmaker version: `3.3.2` (latest as of 2026-10). `TEAM_FOUND` status is deprecated since 3.3.0; teams are assigned at `MATCH_FOUND`.
+- Matchmaker version: `3.3.3` (latest as of 2026-12). `TEAM_FOUND` status is deprecated since 3.3.0; teams are assigned at `MATCH_FOUND`.
 
 ## 2. Designing the profile
 
@@ -33,7 +33,7 @@ Ask only what you can't infer from the game:
 
 ## 3. Config schema essentials
 
-Top level: `version` ("3.3.2"), `inspect` (true in dev: enables `GET /inspect/tickets|matches`; turn off for live), `max_deployment_retry_count` (3), optional `allowed_cors_origins` (exact origins `https://host[:port]`, no path/trailing slash; wildcard subdomains `https://*.example.com` allowed), `profiles` (map name → profile).
+Top level: `version` ("3.3.3"), `inspect` (true in dev: enables `GET /inspect/tickets|matches`; turn off for live), `max_deployment_retry_count` (3), optional `allowed_cors_origins` (exact origins `https://host[:port]`, no path/trailing slash; wildcard subdomains `https://*.example.com` allowed), `profiles` (map name → profile).
 
 Profile: `ticket_expiration_period` ("30s"; unmatched tickets become CANCELLED. Keep it short: a lone or partial ticket may only match near expiry, so with "5m" a developer testing alone waits 5 minutes), `ticket_removal_period` ("1m"), `group_inactivity_removal_period` ("5m"), `application {name, version}`, `rules {initial}`, plus `expansions` only when a rule should relax over time (leave the key out otherwise).
 
@@ -55,7 +55,7 @@ Write the final file as `matchmaker-config.json` in the project root (it contain
 **Casual, WebGL-safe (no beacons), 2-4 players**: the verified end-to-end shape, with no expansion stage (it was tested with a solo expansion; `assets/matchmaker/casual.json`):
 ```json
 {
-  "version": "3.3.2",
+  "version": "3.3.3",
   "inspect": true,
   "max_deployment_retry_count": 3,
   "allowed_cors_origins": ["http://localhost:8080"],
@@ -85,20 +85,20 @@ Remove `allowed_cors_origins` if there is no WebGL client.
 ```
 to `initial`, `team_count: 2`, `min_team_size: 2`, `max_team_size: 2`, and an expansion that relaxes latency (`"20": {"beacons": {"max_latency": 300}}`). Match size stays 2v2.
 
-## 5. Creating the matchmaker in the dashboard
+## 5. Creating the matchmaker without the MCP
 
-Without the MCP, walk the developer through it and wait for them:
+The developer runs it with their own `EDGEGAP_API_TOKEN` (the value starts with `token `); nothing secret goes through chat.
 
-1. Open https://app.edgegap.com/matchmaker-management-v2/matchmakers/list (sidebar: **Matchmaker**).
-2. Click **Create Matchmaker**. Enter a name (e.g. `mygame-dev`) and **upload** (or paste) `matchmaker-config.json`.
-3. If it shows `The application configuration is not valid for profile X`, the `application.name`/`version` don't match an existing active app version. Fix and re-upload. `Docker image ... is not cached` is only a warning on free tier, so proceed.
-4. Click **Create and Start**. Free tier runs on a shared cluster and **shuts down 3 hours after each start**. Restart it from the list. URL and token stay the same across restarts.
-5. When Status is **ONLINE**, copy the **API URL** and **Auth Token** and paste them here (or directly into the `EdgegapMatchmakingClient` component). The Auth Token is the *matchmaker* token: it is safe to ship in game clients and gives no access to the Edgegap account. It is not the Edgegap API token.
-6. DNS can take up to ~5 minutes after the first start. Check `curl -s -H "Authorization: <auth token>" <API URL>/monitor` until it answers.
+1. **Setup script (simplest):** copy `scripts/edgegap-setup.ps1` / `.sh` from [netcode-game-sample-webgl-mirror-tanks](https://github.com/edgegap/netcode-game-sample-webgl-mirror-tanks/tree/main/scripts) next to `matchmaker-config.json`. `./scripts/edgegap-setup.ps1 -Only matchmaker -Name mygame-dev` (or `--only matchmaker --name mygame-dev`) creates a free matchmaker from the config, reuses the one with that name if it exists, starts it and prints the **API URL** and **Auth Token**. Without `-Only` it also pushes the image and creates the app version first.
+2. **Raw API:** `POST /v3/managed-services/matchmaking/instances` (`tier: "free"`, `location: null`, `service_version: "3.3.3"`, the config), `/<id>/start`, then `/<id>/access` for `url` + `token` (`edgegap-matchmaking` Step 5).
+3. **Dashboard:** **Matchmaker → Create Matchmaker**, a name, upload `matchmaker-config.json`, **Create and Start**, copy the API URL and Auth Token when it is ONLINE.
 
-Cleanup order: a matchmaker (even stopped) blocks disabling, renaming or deleting the app/version it references. Delete the matchmaker first (`edgegap_delete_matchmaker` once stopped, or the dashboard), then the version and app.
+- `The application configuration is not valid for profile X` (any path): the `application.name`/`version` don't match an existing active app version. Fix and retry. `Docker image ... is not cached` is only a warning on free tier.
+- Free tier runs on a shared cluster and **shuts down 3 hours after each start**: start it again (`/start`, the script, or the list in the dashboard). URL and token stay the same across restarts.
+- The Auth Token is the *matchmaker* token: it is safe to ship in game clients and gives no access to the Edgegap account. It is not the Edgegap API token. Put URL and token on the `EdgegapMatchmakingClient` component.
+- DNS can take up to ~5 minutes after the first start. Check `curl -s -H "Authorization: <auth token>" <API URL>/monitor` until it answers.
 
-Updating: editing the config of a running matchmaker does a quick reload (all tickets are deleted, short downtime). Changing `version` needs **Stop → Edit → Start**. When the app version changes (new build), update `application.version` in the config the same way. Forgetting this means matches keep deploying the old build.
+Cleanup order: a matchmaker (even stopped) blocks disabling, renaming or deleting the app/version it references. Delete the matchmaker first (`edgegap_delete_matchmaker` once stopped, `--delete` on the setup script, or the dashboard), then the version and app.
 
 ## 6. Ticket ↔ profile contract
 

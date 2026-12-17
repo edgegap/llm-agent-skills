@@ -2,7 +2,7 @@
 name: edgegap-purrnet
 description: 'PurrNet + Edgegap: take a Unity game built on PurrNet to dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on a PurrNet project (dev.purrnet.purrnet, NetworkManager start flags, UDPTransport, WebTransport, ParrelSync clones). It has PurrNet-ready C# templates verified on Edgegap that add themselves at runtime without editing scenes (server start and self-stop, connect panel with direct and matchmaker modes, settings asset), port 7777 UDP app version, Dockerfile, matchmaker config, and fixes for PurrNet pitfalls: auto start flags, the async StartClient, ObserversRpc that never runs on a dedicated server. Use when a PurrNet dev wants online play: "host my PurrNet game", "nobody should host", "works with a host but not online", "Find Match button", or is debugging PurrNet deployments, ports or matchmaking on Edgegap. Other Unity netcodes: edgegap-unity (NGO, Mirror) or edgegap-fishnet.'
 metadata:
-  version: "0.5.1"
+  version: "0.6.0"
 ---
 
 # Edgegap for PurrNet: dedicated servers + matchmaking
@@ -57,7 +57,7 @@ Edgegap account, Docker running, Unity **Linux Build Support (Mono)** + **Linux 
 Copy `assets/docker/.dockerignore` to the project root (the plugin's Docker context is the project root; without it Docker sends the whole project). Then the developer opens **Tools → Edgegap Server Hosting** and goes top to bottom:
 1. **Sign in with Edgegap** → **Build server** → **Containerize with Docker** (Image Name; empty tag = UTC timestamp).
 2. **Test Your Server Locally**: Optional Docker Run Parameters `-p 7777:7777/udp` → **Deploy local container**; connect a client to `127.0.0.1:7777`; **Terminate**.
-3. **Upload image and Create app version** (Application Name). It pushes and opens the dashboard version form: replace the default port with `gameport` / `7777` / **UDP**, make sure the registry login is set (a Registry Profile, or the Container Registry username and token), save.
+3. **Upload image and Create app version** (Application Name). It pushes and opens the dashboard version form: replace the default port with `gameport` / `7777` / **UDP**, make sure the registry login is set (a Registry Profile, or the Container Registry username and token), save. Through the API instead: after **Containerize with Docker**, a `scripts/edgegap-setup.ps1` / `.sh` like the Incremental sample's pushes with a short-lived login and creates the app and version (`registry_profile: "Edgegap"`) with the developer's `EDGEGAP_API_TOKEN` (`references/deploy.md` §4).
 
 No Editor (CI, or you run it): the same steps from the command line in `references/deploy.md` §2-4.
 
@@ -75,7 +75,7 @@ No Editor (CI, or you run it): the same steps from the command line in `referenc
 
 Read `references/matchmaker.md`.
 1. `assets/matchmaker/casual.json` (2-4 players, no expansion stage: `min_team_size` below `max_team_size` already allows partial matches; keep `ticket_expiration_period` at `30s` so they come quickly) with the app name and version. Save as `matchmaker-config.json` in the project root. If other `matchmaker-config.json` files exist on the machine, give the developer the full path to upload.
-2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`), or the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
+2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the project's `scripts/edgegap-setup` (copied from Incremental's) or the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`), or the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
 3. `GET <API URL>/monitor` with the token answers.
 
 ## Phase 6: Client integration
@@ -98,7 +98,7 @@ Hand-off: what was built and where, app/version/matchmaker names, how to ship a 
 
 - `references/purrnet.md`: start flags and the bootstrap, transports and ports, host-only logic (ObserversRpc `runLocally`), the async `StartClient`, scene reloads, PurrNet's own Edgegap auto-setup, network rules, WebGL.
 - `references/deploy.md`: MCP connection, server and client builds, Docker and registry, app version for UDP 7777, direct deploy, command-line test flags.
-- `references/matchmaker.md`: config, dashboard steps, ticket contract, injected variables, why partial matches need no expansion stage, lone tickets.
+- `references/matchmaker.md`: config, creating it (MCP, API, setup script or dashboard), ticket contract, injected variables, why partial matches need no expansion stage, lone tickets.
 - `references/troubleshooting.md`: symptom → fix tables.
 - `assets/unity/`: `EdgegapBootstrap`, `EdgegapSettings` (+ `.meta`, `Resources/EdgegapSettings.asset`), `EdgegapServerLifecycle`, `EdgegapConnectPanel`, `EdgegapMatchmakingClient`, DTOs, `link.xml`, `Editor/EdgegapPluginBuild` (command-line plugin build), `Editor/EdgegapClientBuild` (test clients). `assets/docker/.dockerignore` (the Dockerfile is the plugin's), `assets/matchmaker/`.
 

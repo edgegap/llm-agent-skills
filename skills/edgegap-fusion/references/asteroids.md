@@ -7,7 +7,7 @@ How it works (read from the code): in batch mode `EdgegapServerManager` reads `A
 Run on 2026-11-27 (Unity 6000.0.54f1, Windows):
 1. Set `AppIdFusion` in `Assets/Photon/Fusion/Resources/PhotonAppSettings.asset` (the repo's value is a placeholder; use your own App ID, don't commit it).
 2. Server build with the plugin: command line `-executeMethod` into `Edgegap.EdgegapBuildUtils.BuildServer("EdgegapServer")` (same as the `edgegap-unity` skill's wrapper) → `Builds/EdgegapServer/ServerBuild`. Image: `docker build --platform linux/amd64 -f Library/PackageCache/com.edgegap.unity-servers-plugin@*/Editor/Dockerfile .`
-3. Push to the main registry, create the app version (7777 UDP `gameport`, `to_check` off, restart `never`), deploy.
+3. Push to the main registry, create the app version (7777 UDP `gameport`, `to_check` off, restart `never`), deploy. The repo's `scripts/edgegap-setup.ps1` / `.sh` (`--image asteroids:local`) does the push with a short-lived login and creates the app and version through the API, with `EDGEGAP_API_TOKEN` from the shell.
 4. Server log: `Starting server room with code <request id>.pr.edgegap.net`.
 5. Two clients (`FixedRegion` = the Photon region nearest the deployment, e.g. `cae` for Toronto) typed the FQDN into the room field and pressed Start Edgegap: both joined, `runner.CurrentConnectionType` = **Direct**, 2 players, 33 to 50 ms.
 
