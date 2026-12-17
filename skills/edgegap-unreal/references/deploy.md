@@ -96,4 +96,4 @@ The **registry credentials** must be on the version, or deploys fail with "Unabl
 
 ## 8. Free tier limits
 
-One deployment at a time, 60-minute max duration, and the free matchmaker runs on a shared cluster that restarts every few hours (its URL can stop resolving; recreate or restart it from the dashboard). A forgotten test deployment blocks the matchmaker from starting another.
+One deployment at a time, 60-minute max duration, and the free matchmaker runs on a shared cluster that restarts every few hours (its URL can stop resolving; start it again with `POST /v3/managed-services/matchmaking/instances/<id>/start`, the setup script or the dashboard). A forgotten test deployment blocks the matchmaker from starting another.

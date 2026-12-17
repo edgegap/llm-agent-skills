@@ -175,8 +175,8 @@ void UEdgegapMatchmakerSubsystem::FindMatch()
 	if (!bUrlLooksReal || !bTokenLooksReal)
 	{
 		Fail(!bUrlLooksReal
-			? TEXT("Set MatchmakerUrl (quoted, https://...) from the Edgegap dashboard in DefaultGame.ini")
-			: TEXT("Set AuthToken from the Edgegap dashboard in DefaultGame.ini"));
+			? TEXT("Set MatchmakerUrl (quoted, https://...) in DefaultGame.ini: edgegap-setup prints it")
+			: TEXT("Set AuthToken in DefaultGame.ini: edgegap-setup prints it"));
 		return;
 	}
 

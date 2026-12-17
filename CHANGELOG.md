@@ -2,6 +2,15 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.57.0 (unreleased)
+
+The Unreal samples and tools moved their setup to Edgegap API v3: the top-down and Lyra samples, the Unreal SDK and buildtool-unreal-scripts each ship `scripts/edgegap-setup.sh` + `.ps1` that push with short-lived registry credentials, create the app and version through `/v1/app`, and (samples and SDK) create, start and read the matchmaker or server browser through `/v3/managed-services/...`, all from the developer's `EDGEGAP_API_TOKEN`. The SDK's **Build and Push** needs only the API token now.
+
+- `edgegap-unreal` 0.8.0: matchmaker §5 "Creating the matchmaker" leads with the MCP, then the top-down sample's setup script or the raw v3 calls, with the dashboard as the manual path; client ini placeholders and the drop-in's messages point to the URL and token the script prints; free-tier restarts through the API. SDK page: matchmaker URL and token from the SDK's setup script, Build and Push with the API token only (no registry login), `Edgegap.BuildAndPush ImageOnly`, server browser code generated from the v3 `/openapi` document. Lyra: the sample's setup script creates the version with the hidden EOS server secret and the matchmaker. UE 5.8 build scripts push with short-lived credentials and create the version through the API. EOS voice: the top-down setup script creates the version with the `EOS_VOICE_*` variables, the secret hidden. Matchmaker config asset on `3.3.3`, tickets expire after `30s`.
+- `edgegap-matchmaking` 0.5.2, `edgegap-samples` 0.1.21: setup scripts now cover the Unreal samples, the Unreal SDK and the build scripts.
+- `edgegap-server-browser` 0.2.2: without the MCP, the OpenAPI document comes from `GET /v3/managed-services/server-browser/instances/<id>/openapi`.
+- `edgegap` 0.57.0 (pack version).
+
 ## 0.56.0 (unreleased)
 
 The Unity, Photon Fusion, PlayFab, UGS, Godot and relay samples moved their setup to Edgegap API v3 too: each ships `scripts/edgegap-setup` (`.sh` + `.ps1`, `.mjs` or `.py`) that pushes with a short-lived login, creates the app and version through `/v1/app`, and creates, starts and reads its matchmaker or server browser through `/v3/managed-services/...`, all from the developer's `EDGEGAP_API_TOKEN`. The engine skills now point to those scripts and the API next to the plugin's version form and the dashboard.

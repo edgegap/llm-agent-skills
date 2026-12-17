@@ -5,7 +5,7 @@ Contents
 2. Designing the profile
 3. Latency beacons
 4. Timing: expiration and expansions
-5. Creating the matchmaker in the dashboard
+5. Creating the matchmaker (setup script, API, dashboard)
 6. Client settings (DefaultGame.ini / UserGame.ini)
 7. Ticket contract
 8. What the server receives
@@ -20,14 +20,14 @@ The profile, beacon and timing sections apply to both integrations. The client c
 3. Client polls every 2 s and `ClientTravel`s to `public_ip:external`. The SDK appends `?edgegap_mm_ticket_id=<ticket>`, which its server-side ticket check needs.
 4. Server (started with `MM_*` variables): the drop-in stops its deployment once the match is empty; the SDK admits only players with a ticket for this server and stops the deployment when the process exits, so the game ends the match itself (`sdk.md` §5).
 
-The matchmaker API lives at the URL the dashboard shows; its OpenAPI spec is at `<url>/swagger/v1/swagger.json` (Swagger UI at `<url>/swagger/index.html`) and reflects your profiles exactly, which is the fastest way to check a request body.
+The matchmaker API lives at the URL that `/access` returns (the setup script prints it; the dashboard shows it too); its OpenAPI spec is at `<url>/swagger/v1/swagger.json` (Swagger UI at `<url>/swagger/index.html`) and reflects your profiles exactly, which is the fastest way to check a request body.
 
 ## 2. Designing the profile
 
 - `team_count` 1 for free-for-all or co-op, 2+ for team games; `min_team_size`/`max_team_size` per team.
 - First runs: let a lone player get a server after a short wait (an expansion to `min_team_size: 1`), so one person can test.
 - Add a `latencies` rule from the start, named `beacons`: it costs nothing on the client (the SDK and the drop-in both measure beacons) and keeps players on nearby servers. The SDK's console command and `-EdgegapFindMatch=` launch option measure an attribute called `beacons`, so that name keeps them working.
-- The config must reference an **existing** app and version, or the dashboard rejects it with `.profiles: The application configuration is not valid for profile <name>`. Create the app and version first (Phase 5), even if the image comes later.
+- The config must reference an **existing** app and version, or the API (and the dashboard) rejects it with `.profiles: The application configuration is not valid for profile <name>`. Create the app and version first (Phase 5), even if the image comes later.
 
 ## 3. Latency beacons
 
@@ -44,14 +44,20 @@ The matchmaker API lives at the URL the dashboard shows; its OpenAPI spec is at 
 
 ## 4. Timing: expiration and expansions
 
-- `ticket_expiration_period`: how long a ticket may search before it's `CANCELLED`. Short values (`20s`) keep the queue honest; the client shows "No match found in time, try again".
+- `ticket_expiration_period`: how long a ticket may search before it's `CANCELLED`. Short values (`30s`) keep the queue honest; the client shows "No match found in time, try again".
 - Expansions are keyed by seconds since the ticket was created and overwrite the rule attributes they set, e.g. at `"10"`: `match_size.min_team_size: 1` and `beacons.max_latency: 250`.
 - Keep expansion times below the expiration, or they never apply.
-- Verified timing (UE 5.5, free tier, Toronto): tickets created → `HOST_ASSIGNED` in 6-8 s with two players, the server already running. A 20 s expiration with a 10 s solo expansion worked.
+- Verified timing (UE 5.5, free tier, Toronto): tickets created → `HOST_ASSIGNED` in 6-8 s with two players, the server already running. A 20 s expiration with a 10 s solo expansion worked; the template now uses 30 s, like every Edgegap sample config.
 
-## 5. Creating the matchmaker in the dashboard
+## 5. Creating the matchmaker (setup script, API, dashboard)
 
-The developer, at https://app.edgegap.com → **Matchmaker** → **Create Matchmaker**: name it, paste the JSON, create and start, wait for "ready". Then copy the **API URL** and **Auth Token** from the matchmaker page. To change the config later: stop → edit → start (or create a new one). The free tier restarts every few hours, and a restarted or recreated matchmaker can have a new URL.
+With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first). Without it, the developer runs it with their own `EDGEGAP_API_TOKEN` (the value starts with `token `); nothing secret goes through chat:
+
+1. **Setup script (simplest):** copy `scripts/edgegap-setup.sh` / `.ps1` from [game-sample-unreal-engine-topdown](https://github.com/edgegap/game-sample-unreal-engine-topdown/tree/main/scripts) into the project's `scripts/` folder; it reads `matchmaker-config.json` from the project root (bash needs `curl` and `jq`). `./scripts/edgegap-setup.sh --only matchmaker --app <app> --tag <version> --name mygame-dev` (PowerShell: `-Only matchmaker -App <app> -Tag <version> -Name mygame-dev`) creates a free matchmaker from the config with its profiles pointed at that app version, reuses the one with that name if it exists, starts it and prints the **API URL** and **Auth Token**. With `--image <local image>` and no `--only`, it first pushes the image with short-lived registry credentials and creates the app and version through `/v1/app`. `--delete` stops and deletes the matchmaker. The SDK repo has one too (`--mm-config <file>`, optional server browser; `sdk.md` §3), and so does the Lyra sample (`lyra.md` §4).
+2. **Raw API:** `POST /v3/managed-services/matchmaking/instances` (`tier: "free"`, `location: null`, `service_version: "3.3.3"`, the config), `/<id>/start`, then `/<id>/access` for `url` + `token` (`edgegap-matchmaking` Step 5).
+3. **Dashboard:** **Matchmaker → Create Matchmaker**, a name, paste the JSON, **Create and Start**, copy the API URL and Auth Token when it is ready.
+
+To change the config later: stop, update, start (or create a new one). The free tier stops 3 hours after each start; start it again (the setup script, `POST .../instances/<id>/start`, or the dashboard) and the URL and token stay the same. A recreated matchmaker has a new URL.
 
 Check it before touching the client:
 ```bash
@@ -68,8 +74,8 @@ A JSON list of beacons means the URL and token work (DNS for a new matchmaker ca
 ```ini
 [/Script/<Module>.EdgegapMatchmakerSubsystem]
 bEnabled=True
-MatchmakerUrl="<API URL from the dashboard>"
-AuthToken="<auth token from the dashboard>"
+MatchmakerUrl="<url printed by edgegap-setup (/access)>"
+AuthToken="<token printed by edgegap-setup>"
 Profile=casual
 PortName=gameport
 bSendBeaconLatencies=True
@@ -106,9 +112,9 @@ Matchmaker deployments get `MM_MATCH_ID`, `MM_MATCH_PROFILE`, `MM_EXPANSION`, `M
 
 | Symptom | Fix |
 |---|---|
-| Dashboard: `application configuration is not valid for profile` | Create the app and version named in the config first. |
+| API or dashboard: `application configuration is not valid for profile` | Create the app and version named in the config first. |
 | Client: `Couldn't resolve host name` with host `tickets` | Quote `MatchmakerUrl`. |
-| Client: `Could not reach the matchmaker`, `curl` gets no answer and the host doesn't resolve | Matchmaker stopped (free tier restart) or recreated with a new URL. Restart it and update the URL. |
+| Client: `Could not reach the matchmaker`, `curl` gets no answer and the host doesn't resolve | Matchmaker stopped (free tier restart) or recreated with a new URL. Start it again (run the setup script again, or `POST .../instances/<id>/start`) and update the URL if it changed. |
 | `Ticket refused (400)` | Body doesn't match the profile: check the beacons setting (SDK `MeasureLatencyInto`, drop-in `bSendBeaconLatencies`) against the `latencies` rule and the profile name, against `<url>/swagger/v1/swagger.json`. The SDK's development builds log the mismatch. |
 | SDK: player connects then is refused with `no matchmaking ticket` / `ticket not assigned to this server` | The client travelled without its own ticket (manual `open`, party leader travel) or a backfilled ticket wasn't allowed on the gate. See `sdk.md` §9. |
 | Two clients get two different servers | They queued further apart than the solo expansion. Click both within that window, or launch both with `-EdgegapFindMatch=<profile>` (SDK) or `-FindMatch` (drop-in). |
