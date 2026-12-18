@@ -8,7 +8,7 @@ The Unreal samples and tools moved their setup to Edgegap API v3: the top-down a
 
 - `edgegap-unreal` 0.8.0: matchmaker §5 "Creating the matchmaker" leads with the MCP, then the top-down sample's setup script or the raw v3 calls, with the dashboard as the manual path; client ini placeholders and the drop-in's messages point to the URL and token the script prints; free-tier restarts through the API. SDK page: matchmaker URL and token from the SDK's setup script, Build and Push with the API token only (no registry login), `Edgegap.BuildAndPush ImageOnly`, server browser code generated from the v3 `/openapi` document. Lyra: the sample's setup script creates the version with the hidden EOS server secret and the matchmaker. UE 5.8 build scripts push with short-lived credentials and create the version through the API. EOS voice: the top-down setup script creates the version with the `EOS_VOICE_*` variables, the secret hidden. Matchmaker config asset on `3.3.3`, tickets expire after `30s`.
 - `edgegap-matchmaking` 0.5.2, `edgegap-samples` 0.1.21: setup scripts now cover the Unreal samples, the Unreal SDK and the build scripts.
-- `edgegap-server-browser` 0.2.2: without the MCP, the OpenAPI document comes from `GET /v3/managed-services/server-browser/instances/<id>/openapi`.
+- `edgegap-server-browser` 0.2.2: without the MCP, the OpenAPI document comes from `GET /v3/managed-services/server-browser/instances/<id>/openapi`. "What was verified" names the MR Tabletop sample's end-to-end run (server browser created through the API, four clients: create, join by code, room list, Quick Join).
 - `edgegap` 0.57.0 (pack version).
 
 ## 0.56.0 (unreleased)
