@@ -36,6 +36,7 @@ Last commit on each repo's default branch, checked 2026-11-16. **Current** = upd
 |---|---|---|---|---|
 | [game-sample-godot-arena-shooter](https://github.com/edgegap/game-sample-godot-arena-shooter) (fork) | Godot 4, Godot server, matchmaker | 2026-11-04 | Current | `edgegap-godot` |
 | [backend-game-sample-godot-nakama-fishgame](https://github.com/edgegap/backend-game-sample-godot-nakama-fishgame) (fork) | Godot 4 + Nakama | 2026-11-04 | Current | `edgegap-nakama` |
+| [netcode-sample-godot-cloudflare-workers](https://github.com/edgegap/netcode-sample-godot-cloudflare-workers) | Godot 4 ENet (UDP) server on Edgegap, lobby on Cloudflare Workers + a SQLite Durable Object (queue, deploy with every player's location, join tokens, webhooks, results); same setup for any engine | 2026-12-18 | Current | `edgegap-cloudflare-workers` |
 | [server-sample-godotsteam-dedicated-server](https://github.com/edgegap/server-sample-godotsteam-dedicated-server) | Godot 4 + GodotSteam Server: Steam logon and auth tickets on the server | 2026-11-16 | Current | `edgegap-godot` |
 
 ## Web, Node.js and other engines
