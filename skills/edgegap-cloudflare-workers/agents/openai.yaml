@@ -1,0 +1,6 @@
+interface:
+  display_name: "Edgegap + Cloudflare Workers"
+  short_description: "Workers lobby, Edgegap match servers"
+  default_prompt: "Use $edgegap-cloudflare-workers to keep this game's lobby on Cloudflare Workers and run its matches on Edgegap."
+policy:
+  allow_implicit_invocation: true

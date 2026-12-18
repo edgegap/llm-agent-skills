@@ -1,0 +1,22 @@
+[
+  {"query": "Our web game's backend is all Cloudflare Workers. We want real-time multiplayer matches for our Godot client. Where do the game servers go?", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "Cloudflare just added inbound UDP for Workers. Should I run each match of my Unity game as a Durable Object?", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "I have a lobby and queue in a Durable Object. When 4 players are in, I want the Worker to spin up a dedicated server near them and hand out the address.", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "My Durable Object game rooms are hitting the 128 MB limit and the physics tick is too slow on one thread. What are my options?", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "Can a Cloudflare Worker host my Unreal dedicated server or do I need to port it to JavaScript?", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "Use Spectrum UDP + Workers as the game server for my Defold shooter?", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "Keep matchmaking in Cloudflare Durable Objects but run the Godot headless server on Edgegap. Write the Worker.", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "Players in one Durable Object room come from Europe and the US and the room lands next to whoever joined first. How do I place the match fairly?", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "We deploy everything with wrangler. How do we add dedicated game servers without leaving Cloudflare for the lobby and leaderboard?", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "Our Durable Object game room restarted mid-match and players lost their state. Is there a better place to run the match?", "expected_skill": "edgegap-cloudflare-workers"},
+  {"query": "Write a Node.js allocator service that calls the Edgegap deploy API and handles the ready webhook. It runs on our AWS backend.", "expected_skill": "edgegap-deployments-api"},
+  {"query": "My Three.js game has a Node ws server. How do I host one server per match on Edgegap with Find Match?", "expected_skill": "edgegap-threejs"},
+  {"query": "Make my Godot 4 game use dedicated servers and the Edgegap matchmaker with a Find Match button.", "expected_skill": "edgegap-godot"},
+  {"query": "Which matchmaker should I pick for parties and skill-based queues on Edgegap?", "expected_skill": "edgegap-matchmaking"},
+  {"query": "Our Colyseus server should run one room per Edgegap deployment.", "expected_skill": "edgegap-colyseus"},
+  {"query": "How do I bind a KV namespace to my Cloudflare Worker in wrangler.toml?", "expected_skill": null},
+  {"query": "What is the CPU time limit for a Cloudflare Worker on the paid plan?", "expected_skill": null},
+  {"query": "Write a Durable Object that counts page views per article.", "expected_skill": null},
+  {"query": "Set up a Cloudflare Pages site for my game's landing page.", "expected_skill": null},
+  {"query": "How do Durable Object alarms work?", "expected_skill": null}
+]

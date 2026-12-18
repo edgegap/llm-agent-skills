@@ -2,6 +2,16 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.58.0 (unreleased)
+
+New skill for games on Cloudflare: the lobby stays on Cloudflare Workers and Durable Objects, and each match runs on Edgegap.
+
+- `edgegap-cloudflare-workers` 0.1.0: a Worker + SQLite `Lobby` Durable Object that queues players and forms matches. It deploys one Edgegap server per match with every player's location (`CF-Connecting-IP`, or Cloudflare's geolocation for IPv6), never deploying a match twice (tag lookup before retries). It hands each player a join token, takes the ready, error and terminated webhooks (status polling as a fallback, and in `wrangler dev`), and stores the results the server posts with a per-match token. Clients connect straight to the Edgegap server over UDP or `wss://`, so any engine's server build runs as is. References cover the architecture (Inbound UDP for Workers in detail, and when a Durable Object per match is enough), the Worker, the server and client contract per engine (Godot, Unity, Unreal, Defold, Node) and troubleshooting. Godot lobby client included. Verified end to end on 2026-12-18 with [netcode-sample-godot-cloudflare-workers](https://github.com/edgegap/netcode-sample-godot-cloudflare-workers) (Godot 4.7.2, ENet over UDP). Routing: `evals/cloudflare-workers-routing-eval.json`.
+- `edgegap-deployments-api` 0.2.17: Cloudflare Workers row in the integrations table.
+- `edgegap-godot` 0.6.1: a lobby on Cloudflare Workers routes to `edgegap-cloudflare-workers`.
+- `edgegap-samples` 0.1.22: catalog lists netcode-sample-godot-cloudflare-workers.
+- `edgegap` 0.58.0 (pack version): route row for Cloudflare Workers / Durable Objects games.
+
 ## 0.57.0 (unreleased)
 
 The Unreal samples and tools moved their setup to Edgegap API v3: the top-down and Lyra samples, the Unreal SDK and buildtool-unreal-scripts each ship `scripts/edgegap-setup.sh` + `.ps1` that push with short-lived registry credentials, create the app and version through `/v1/app`, and (samples and SDK) create, start and read the matchmaker or server browser through `/v3/managed-services/...`, all from the developer's `EDGEGAP_API_TOKEN`. The SDK's **Build and Push** needs only the API token now.
