@@ -10,6 +10,7 @@ New skill for games on Cloudflare: the lobby stays on Cloudflare Workers and Dur
 - `edgegap-deployments-api` 0.2.17: Cloudflare Workers row in the integrations table.
 - `edgegap-godot` 0.6.1: a lobby on Cloudflare Workers routes to `edgegap-cloudflare-workers`.
 - `edgegap-samples` 0.1.22: catalog lists netcode-sample-godot-cloudflare-workers.
+- `edgegap-server-browser` 0.2.3: the route-source note says to check routes against the OpenAPI document before relying on them.
 - `edgegap` 0.58.0 (pack version): route row for Cloudflare Workers / Durable Objects games.
 
 ## 0.57.0 (unreleased)

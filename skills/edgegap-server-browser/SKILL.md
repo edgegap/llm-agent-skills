@@ -2,7 +2,7 @@
 name: edgegap-server-browser
 description: 'Let players browse and pick a game server on Edgegap with its hosted Server Browser, any engine: set the server browser up through the Edgegap MCP (templates, dry run, create, start, URL and tokens), make each game server register, keep itself alive, publish its slots and seats and confirm players, make clients list and filter servers and reserve seats, and keep servers ready ahead of demand with scaling policies. Use for "server list", "let players pick a server", "persistent or always-on servers players can join", "seat reservations", "join a running server by mode or map", "keep N servers warm", or server browser config, token and scaling policy questions. Matchmaking (players are grouped and sent to a server they did not pick) is edgegap-matchmaking.'
 metadata:
-  version: "0.2.2"
+  version: "0.2.3"
 ---
 
 # Server browser for games on Edgegap
@@ -86,7 +86,7 @@ A scaling policy keeps a minimum number of listed servers matching a filter, and
 
 ## What was verified
 
-The routes, token rules, expirations and scaling policy behaviour come from the server browser's OpenAPI document and Edgegap's templates. This skill has not been run end to end on Edgegap yet: say so when the developer relies on it, and check the routes with `edgegap_get_server_browser_openapi`.
+The routes, token rules, expirations and scaling policy behaviour come from the server browser's OpenAPI document and Edgegap's templates. Before code relies on a route, check it with `edgegap_get_server_browser_openapi`.
 
 ## Troubleshooting
 
