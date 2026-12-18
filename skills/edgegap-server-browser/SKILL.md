@@ -86,7 +86,7 @@ A scaling policy keeps a minimum number of listed servers matching a filter, and
 
 ## What was verified
 
-The routes, token rules, expirations and scaling policy behaviour come from the server browser's OpenAPI document and Edgegap's templates. This skill has not been run end to end on Edgegap yet: say so when the developer relies on it, and check the routes with `edgegap_get_server_browser_openapi`.
+The routes, token rules, expirations and scaling policy behaviour come from the server browser's OpenAPI document and Edgegap's templates. The flow has been run end to end on Edgegap with [netcode-game-sample-unity-ngo-mr-tabletop](https://github.com/edgegap/netcode-game-sample-unity-ngo-mr-tabletop): its setup script created and started the server browser through the API, put its URL and server token on the app version, and four clients created a room, joined by code, joined from the room list and used Quick Join. Check the routes for the developer's instance with `edgegap_get_server_browser_openapi`.
 
 ## Troubleshooting
 
