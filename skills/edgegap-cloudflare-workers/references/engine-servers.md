@@ -52,7 +52,7 @@ func hello(join_token: String, player_name: String) -> void:
 	EdgegapServer.player_registered(peer)
 ```
 
-Send snapshots with `rpc_id` to each admitted player, not `rpc()` to every peer. A peer that's still unverified or being kicked otherwise gets game state, and ENet logs `Unable to send packet on channel`. On the client, connect, then call `arena.hello.rpc_id(1, join_token, name)` from `connected_to_server`. Results go out through an `HTTPRequest` to `RESULTS_URL`.
+Send snapshots with `rpc_id` to each admitted player, not `rpc()` to every peer. Otherwise a peer that hasn't sent its token yet, or is being kicked, gets game state, and ENet logs `Unable to send packet on channel`. On the client, connect, then call `arena.hello.rpc_id(1, join_token, name)` from `connected_to_server`. Results go out through an `HTTPRequest` to `RESULTS_URL`.
 
 Build with the Edgegap Godot plugin (preset `Edgegap Linux Server`, the plugin's Dockerfile). The app version takes port 7777/UDP for ENet.
 
