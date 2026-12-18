@@ -2,7 +2,7 @@
 name: edgegap-matchmaking
 description: 'Design matchmaking for a game hosted on Edgegap, any engine: choose between Edgegap''s hosted matchmaker, your own allocator on the Deploy API, or a matchmaker you already use (Unity Matchmaker, Nakama, PlayFab, EOS or Steam lobbies, Pragma, AccelByte, Open Match); design the profile (teams, parties, skill, modes, expansions, queue times); place servers near players (ping beacons, player IPs, region and hub pickers); and add backfill (join in progress, replacing leavers, server-owned backfill tickets). Use for "players wait too long", "EU players land on US servers", "let players join a running match", "replace a player who left", "parties in a 4v4 queue", "skill-based matchmaking", "which matchmaker should we use", "leaving Multiplay or GameLift FlexMatch", or matchmaker config questions not tied to one engine''s client code. Engine skills (edgegap-unity, -ngo, -fishnet, -purrnet, -godot, -unreal, -threejs) own their Find Match client code; edgegap-nakama and edgegap-playfab own those integrations.'
 metadata:
-  version: "0.4.0"
+  version: "0.5.2"
 ---
 
 # Matchmaking for games on Edgegap
@@ -69,11 +69,26 @@ A backfill is a ticket owned by a running server. It carries the server's addres
 
 1. Start from a config. The pack's assets (`assets/configs/` here, and the matchmaker assets of the engine skills) were tested on Edgegap: prefer one that fits. Otherwise `edgegap_list_matchmaker_templates` lists Edgegap's templates, each with its `service_version` and the placeholders to fill; set `ticket_expiration_period` to `30s` in them, as the agent rules ask. Add the rules the game needs (skill, modes, `backfill_group_size`) by hand. Through the MCP, the version is the `service_version` argument: a top-level `version` in the config is ignored, with a warning.
 2. Check it with `edgegap_create_matchmaker` and `dry_run: true`. Edgegap validates the config (every profile must point at an existing, active app version) and returns its warnings; nothing is created.
-3. Ask first, then create and start it: `edgegap_create_matchmaker` (created stopped), `edgegap_start_matchmaker`, `edgegap_get_matchmaker` until it is `running`, then `edgegap_get_matchmaker_access` for the API URL and Auth Token the clients need. Free tier: one deployment at a time, and the matchmaker stops 3 hours after each start (`auto_stop_at`). Without the MCP, the developer does it in the dashboard: **Matchmaker → Create Matchmaker**, upload the file, **Create and Start**, then copy the API URL and Auth Token.
+3. Ask first, then create and start it: `edgegap_create_matchmaker` (created stopped), `edgegap_start_matchmaker`, `edgegap_get_matchmaker` until it is `running`, then `edgegap_get_matchmaker_access` for the API URL and Auth Token the clients need. Free tier: one deployment at a time, and the matchmaker stops 3 hours after each start (`auto_stop_at`). Without the MCP, use the API (below) or the repo's `scripts/edgegap-setup` if the sample has one; the dashboard (**Matchmaker → Create Matchmaker**, upload, **Create and Start**) does the same by hand.
 4. Changing the rules, or the app version a profile points at after a new build: `edgegap_restart_matchmaker` with the new configuration. Restarting drops every ticket, group and backfill, so ask first; without `confirm: true` it only previews. Changing the matchmaker's `service_version` needs `edgegap_stop_matchmaker`, `edgegap_update_matchmaker`, then `edgegap_start_matchmaker`. Forgetting the app version after a new build keeps deploying the old build.
 5. Test with two clients, not one. A lone ticket can only form a partial match, and only if the profile allows it.
 
-Matchmaker version: the pack's templates were verified on `3.3.2`. Edgegap's release notes list `3.3.3` (stability under sustained rate limits, players reliably returned to queue when every deployment retry fails) with no config changes; it is a safe upgrade through Stop → Edit → Start.
+**Without the MCP: the API.** The same steps are plain HTTP on `https://api.edgegap.com` with the API token in `Authorization` (the value starts with `token `). The samples (web, Node, backend, Unity, Unreal, Godot) and the SDKs have a `scripts/edgegap-setup` (`.mjs`, `.py`, or `.sh` + `.ps1`) that runs them idempotently from the repo's committed config, e.g. [netcode-sample-threejs-minigames](https://github.com/edgegap/netcode-sample-threejs-minigames/blob/main/scripts/edgegap-setup.mjs); copy one for CI or a backend.
+
+```bash
+API=https://api.edgegap.com/v3/managed-services/matchmaking/instances
+curl -fsS -X POST "$API" -H "Authorization: $EDGEGAP_API_TOKEN" -H "Content-Type: application/json" \
+  -d "{\"name\":\"my-game\",\"tier\":\"free\",\"location\":null,\"service_version\":\"3.3.3\",\"config\":$(cat matchmaker-config.json)}"
+curl -fsS -X POST "$API/<id>/start"  -H "Authorization: $EDGEGAP_API_TOKEN"
+curl -fsS        "$API/<id>/access" -H "Authorization: $EDGEGAP_API_TOKEN"   # {"url": ..., "token": ...}
+```
+
+- `GET .../instances` lists them (reuse one with the same name instead of creating a second); `/stop`, `/restart`, `/regenerate-tokens`, `/templates` and `/locations` sit next to `/start`. Server browsers use `/v3/managed-services/server-browser/instances` the same way.
+- `/access` answers `url` + `token` for a matchmaker, and `url` + `client_token` + `server_token` for a server browser.
+- Current service versions (`/templates` names them): matchmaker `3.3.3`, server browser `1.3.1`. The pack's configs run on `3.3.3` unchanged; an older instance moves up with stop, update, start.
+- Free tier: 3 matchmakers and 3 server browsers per organization, stopped ones included (`plan_limit_reached`, 403, at the cap). Delete the ones you are done with.
+- Delete needs the instance stopped first: `/stop`, then `DELETE .../instances/<id>` (409 `invalid_state_transition` while it runs).
+- Every profile must point at an existing app version. Create the app and version through `/v1/app` and `/v1/app/<app>/version`; in those v1 request bodies a WebSocket port's protocol is `WS` (reads return `Websocket`), with `tls_upgrade: true` for browsers, and `registry_profile: "Edgegap"` for an image in `registry.edgegap.com` (no registry login on the version).
 
 ## What was verified
 

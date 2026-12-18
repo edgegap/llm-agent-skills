@@ -2,7 +2,7 @@
 name: edgegap-unreal
 description: 'Unreal Engine + Edgegap: get an Unreal multiplayer game online with dedicated servers and matchmaking, end to end, plus EOS Voice (Epic Online Services) chat whose room tokens the Linux dedicated server hands out. Load this before using any Edgegap MCP tool on an Unreal project: it has the Unreal workflow, Edgegap''s Unreal SDK plugin for UE 5.0-5.8 (Find Match with latency beacons, server ticket check, self-stop) with tested C++ drop-ins, Linux cross-compile setup, server packaging, Dockerfile, matchmaker config (voice: guides/eos-voice) and fixes for the pitfalls that cost hours. Use when an Unreal dev wants online play: "put my game online", "players can only join on LAN", "nobody should have to host", "click Play and get matched", listen server to dedicated server, "open <ip>" connections, in-game voice chat or EOS voice room tokens, or debugging Edgegap deployments, ports or matchmaking for an Unreal game. Covers C++ and Blueprint-only projects, and beginners. Not for Unity (edgegap-unity) or Godot.'
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Edgegap for Unreal Engine: dedicated servers + matchmaking
@@ -72,7 +72,7 @@ Read `references/deploy.md` §1. Get the Edgegap MCP connected (the plugin decla
 
 ## Phase 4: Package, containerize, push
 
-Read `references/deploy.md` §2-4. With the SDK, the developer can instead run **Tools > Edgegap > Build and Push** (Phases 4-5 in one click, server built in Epic's image; `references/sdk.md` §7) after entering their own API token and registry credentials in the editor. When you drive the work, keep the steps below.
+Read `references/deploy.md` §2-4. With the SDK, the developer can instead run **Tools > Edgegap > Build and Push** (Phases 4-5 in one click, server built in Epic's image; `references/sdk.md` §7) after entering their own API token in the editor (the panel fetches short-lived registry credentials itself). Without the MCP or the SDK, a script does the push and version from the developer's `EDGEGAP_API_TOKEN`: [buildtool-unreal-scripts](https://github.com/edgegap/buildtool-unreal-scripts)' `scripts/edgegap-setup.sh` / `.ps1` (`--image <local image> --app <name>`, `engine-setup.md` §6), or the sample's own `scripts/edgegap-setup` (top-down, Lyra). When you drive the work, keep the steps below.
 1. Package the Linux server with `RunUAT BuildCookRun -server -noclient -serverplatform=Linux` into `Packaged/LinuxServer` (§2). Background it; the first run is about an hour.
 2. Copy `assets/docker/Dockerfile` and `.dockerignore` to the repo root and replace `<Module>`/`<Project>` (§3). The Dockerfile runs the server binary directly (not the generated `.sh`) with `-stdout -FullStdOutLogOutput`; both matter.
 3. `docker build --platform linux/amd64`, run it locally: the log must show `listening on port 7777` and `docker stop` must exit within seconds.
@@ -94,7 +94,7 @@ Read `references/deploy.md` §5-6.
 
 Read `references/matchmaker.md`.
 1. Start from `assets/matchmaker/latency.json` (latency rule, 2-4 players, short expiration, solo after 10 s). Set `application.name`/`version`, validate, save as `matchmaker-config.json` in the repo.
-2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first) and read the **API URL** and **auth token** from it. Otherwise the developer creates it in the dashboard and sends you both. Check `GET <url>/locations/beacons` with the token answers.
+2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first) and read the **API URL** and **auth token** from it. Otherwise the developer runs a setup script with their own `EDGEGAP_API_TOKEN` (`references/matchmaker.md` §5: it creates the matchmaker from the committed config through `/v3/managed-services/matchmaking`, starts it and prints both), or uses the dashboard, and sends you both. Check `GET <url>/locations/beacons` with the token answers.
 3. Turn the client on. Private repo: real values in `DefaultGame.ini`. Public repo: placeholders there and real values in `Config/UserGame.ini` (git-ignored, still packaged; matchmaker.md §6).
    - **SDK:** **Matchmaker Url** and **Matchmaker Token** under `[/Script/EdgegapSDK.EdgegapSettings]`. Wire the menu's button to `Find Match (<profile>)` or `FindMatch`, measuring `beacons` only if the profile has that `latencies` rule. Optionally regenerate the typed nodes from the matchmaker (`references/sdk.md` §4, §6).
    - **Drop-ins:** `bEnabled=True`, quoted `MatchmakerUrl`, `AuthToken`, `Profile`; `bSendBeaconLatencies` must match whether the profile has a `latencies` rule.
@@ -116,7 +116,7 @@ Hand-off: what was built and where, the app/version/matchmaker names, how to shi
 - `references/sdk.md`: the Edgegap SDK for Unreal: when to use it, install, Find Match, ticket check, self-stop, generator, editor panel, what was verified.
 - `references/server-ready.md`: Blueprint-only to C++, Server target, maps, the drop-in files (fallback), local dedicated server test.
 - `references/deploy.md`: MCP connection, packaging, Dockerfile, registry, app version, direct deploy, free tier.
-- `references/matchmaker.md`: profile design, latency beacons, expiration timing, dashboard steps, client settings, ticket contract, injected variables.
+- `references/matchmaker.md`: profile design, latency beacons, expiration timing, creating it (setup script, v3 API, dashboard), client settings, ticket contract, injected variables.
 - `references/troubleshooting.md`: symptom → cause → fix, from real runs.
 - `references/lyra.md`: Lyra (UE 5.8) with the Edgegap plugin, EOS sessions, a matchmaker profile per playlist.
 - `assets/unreal/Source/`: the two drop-in subsystems (fallback when the SDK doesn't fit). `assets/unreal/Config/`: ini section. `assets/docker/`: Dockerfile + .dockerignore. `assets/matchmaker/`: config templates.

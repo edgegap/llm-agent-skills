@@ -50,7 +50,7 @@ Ask, in one message, only what you couldn't infer: the Fusion App ID (if empty),
 ## Phase 3: Edgegap app version and deployment
 
 1. Log in with the short-lived login from `edgegap_get_registry_credentials`; push with `scripts/package.sh registry.edgegap.com/<project>/simplefps <new-tag>`; after `edgegap_list_registry_tags` shows the tag, `edgegap_delete_registry_credentials`.
-2. `edgegap_create_app` (once) and `edgegap_create_app_version`: port `7777` UDP named `gameport`, `to_check: false`, 1024 CPU units / 2048 MB, max duration 60 for tests. No registry login: the tool sends `registry_profile: "Edgegap"`; check `registry_credentials_set: true` with `edgegap_list_app_versions`.
+2. `edgegap_create_app` (once) and `edgegap_create_app_version` (without the MCP: `./scripts/edgegap-setup.sh --image simplefps-edgegap:local` from [the kit repo](https://github.com/edgegap/netcode-game-sample-photon-fusion2-simple-fps), which logs in with a short-lived login, pushes and creates both through the API with `EDGEGAP_API_TOKEN`): port `7777` UDP named `gameport`, `to_check: false`, 1024 CPU units / 2048 MB, max duration 60 for tests. No registry login: the tool sends `registry_profile: "Edgegap"`; check `registry_credentials_set: true` with `edgegap_list_app_versions`.
 3. `edgegap_deploy` with the players' IPs and a test tag → `edgegap_wait_for_deployment` → `edgegap_get_deployment_logs`. Read the Photon region from `[edgegap-simplefps] server started: session=<fqdn> photon_region=<code>`. To force one, set `PHOTON_REGION` on the deployment.
 
 ## Phase 4: Two clients through the Party menu

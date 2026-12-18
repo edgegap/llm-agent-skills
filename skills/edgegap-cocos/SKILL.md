@@ -2,7 +2,7 @@
 name: edgegap-cocos
 description: 'Cocos Creator + Edgegap without Colyseus: host the authoritative server of a Cocos Creator 3.8 game (usually Node.js with ws or socket.io, any language works) on Edgegap, one server per match near its players, end to end. Load this before using Edgegap MCP tools on a Cocos project whose server is not Colyseus. It covers the server shape (Linux container, one WebSocket port with TLS Upgrade for wss://, env config, self-stop), deploying with the Edgegap Cocos extension (install, panel flow, quick-start vs regular token, headless e2e) or with MCP tools/dashboard, the Cocos client (wss by FQDN, first-connection retry, Find Match with @edgegap/sdk), WeChat/Douyin mini-game domain allowlists, testing and troubleshooting. Use for "host my Cocos Creator game server", "Cocos multiplayer on Edgegap", "Edgegap Cocos extension/plugin", "wss from a Cocos web build", "Cocos mini-game with dedicated servers". Colyseus server: edgegap-colyseus. Three.js/Phaser/Babylon browser game: edgegap-threejs. Godot: edgegap-godot.'
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Edgegap for Cocos Creator games (without Colyseus)
@@ -34,7 +34,7 @@ Why this shape, so you can defend it:
 
 ## How to work
 
-- **Be the engineer.** Read the server and the Cocos scripts, write the changes, run Node, Docker and the Edgegap MCP tools, read logs. Hand the developer only account steps: signing in to the extension or to Edgegap, creating the matchmaker in the dashboard, playtesting in the editor.
+- **Be the engineer.** Read the server and the Cocos scripts, write the changes, run Node, Docker and the Edgegap MCP tools, read logs. Hand the developer only account steps: signing in to the extension or to Edgegap, creating the matchmaker if you can't (with the MCP you create it yourself; otherwise the sample's setup script with their token, or the dashboard), playtesting in the editor.
 - **One layer at a time**: server locally → container → one direct deployment → matchmaker → Cocos client. Each phase has a check.
 - **Secrets** (full rules: [the edgegap skill's agent rules](../edgegap/references/agent-rules.md)): the Edgegap API token never goes into the client, the server image, a deployment env var, the extension's project settings, git or chat. The matchmaker Auth Token may ship in clients.
 - **Money.** Ask before deploying. Tag test deployments and stop only the ones you started. Free tier: one deployment at a time.
@@ -61,7 +61,7 @@ Read `references/server.md`.
 ## Phase 2: Image, app version, one direct deployment
 
 Read `references/extension.md`. Pick the path the developer wants:
-- **Extension** (§2 to §5): copy the repo into `extensions/edgegap-extension/`, write `settings/v2/packages/edgegap-extension.json` from `assets/settings/edgegap-extension.json` (server folder, image, app, tag, port WS + TLS Upgrade named `gameport`). The developer enables it, opens **Extension → Edgegap → Open Panel**, signs in with **Get a token** (a quick-start token; a regular API token needs the Container Registry login typed in), then Build image → Run locally → Push image and create version → Deploy near me. Then you set `restart_policy: "never"` on the version with `edgegap_update_app_version` (the extension doesn't set it).
+- **Extension** (§2 to §5): copy the repo into `extensions/edgegap-extension/`, write `settings/v2/packages/edgegap-extension.json` from `assets/settings/edgegap-extension.json` (server folder, image, app, tag, port WS + TLS Upgrade named `gameport`). The developer enables it, opens **Extension → Edgegap → Open Panel**, signs in with an API token (**Get a token** or User Settings → Tokens; the panel issues a short-lived push login per upload), then Build image → Run locally → Push image and create version → Deploy near me. Then you set `restart_policy: "never"` on the version with `edgegap_update_app_version` (the extension doesn't set it).
 - **MCP / dashboard** (§7): build and push a UTC `YYYYMMDD-HHMM` tag with the short-lived login from `edgegap_get_registry_credentials` (deleted after the push), `edgegap_create_app` + `edgegap_create_app_version` (port = server `PORT`, protocol `WS`, name `gameport`, `tls_upgrade: true`, 256 CPU units / 512 MB, max duration 30–60, `restart_policy: "never"`, no registry login: the tool sends `registry_profile: "Edgegap"`), ask, `edgegap_deploy` near the tester → `edgegap_wait_for_deployment`.
 
 ✅ Check: a client joins `wss://<fqdn>:<external>` (web build with `?server=`, or a Node bot), `edgegap_get_deployment_logs` during the match shows `[edgegap] deployment <id> ... match=direct`, and after the players leave the deployment stops itself and leaves `edgegap_list_deployments`. Don't add the matchmaker on an unproven server.
@@ -69,7 +69,7 @@ Read `references/extension.md`. Pick the path the developer wants:
 ## Phase 3: Matchmaker
 
 1. Start from `assets/matchmaker/casual.json`: `application.name`/`version` = the version above, team sizes, `allowed_cors_origins` with every web origin (Cocos preview `http://localhost:7456`, the hosted page). Profiles, teams, regions, backfill: `edgegap-matchmaking`.
-2. The developer creates it in the dashboard (Matchmaker → Create → upload → **Create and Start**) and copies the **API URL** and **Auth Token**.
+2. Create and start it with the MCP (`edgegap-matchmaking` Step 5, ask first) or with `node scripts/edgegap-setup.mjs` from [backend-game-sample-cocos-colyseus-tictactoe](https://github.com/edgegap/backend-game-sample-cocos-colyseus-tictactoe), which runs the v3 calls (`/v3/managed-services/matchmaking/instances`, `/start`, `/access`) and prints the API URL and Auth Token; the dashboard (Matchmaker → Create → upload → **Create and Start**) is the manual alternative.
 
 ## Phase 4: Cocos client
 

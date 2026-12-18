@@ -41,7 +41,7 @@ Other clients:
 - **Cursor / VS Code**: the same URL in their MCP config, no header; sign in when the client asks.
 - **API token instead of sign-in** (and for relay tools): the local server, `{ "mcpServers": { "edgegap": { "command": "npx", "args": ["-y", "@edgegap/mcp"] } } }`. It asks for the token on first use (or set `"env": {"EDGEGAP_API_TOKEN": "..."}`). Needs Node 18+.
 
-If MCP is impossible, everything below can be done in the dashboard (apps at https://app.edgegap.com/application-management/applications/list, deploy button on the version). Guide the developer click by click and ask them to paste results (deployment URL, external port, logs).
+If MCP is impossible, everything below runs through the API with the developer's own token: the Unity samples' `scripts/edgegap-setup.ps1` / `.sh` do registry, short-lived login, push, app, version and matchmaker in one idempotent run (raw calls: `edgegap-matchmaking` Step 5), and `POST /v1/deploy` starts a deployment (`edgegap-deployments-api`). The dashboard does the same by hand (apps at https://app.edgegap.com/application-management/applications/list, deploy button on the version). Either way the developer pastes only non-secret results (deployment URL, external port, logs).
 
 ## 2. Prerequisites check
 
@@ -83,6 +83,8 @@ Push: `edgegap_get_registry_credentials` (`image_name`, `tag`, a `label` naming 
 
 **Plugin (preferred):** **Upload image and Create app version** creates the application if needed and opens the dashboard's version form with the version name, image and tag filled in. The developer replaces the default port with `gameport` and the game's port and protocol, makes sure the registry login is set (a Registry Profile, or the Container Registry username and token), and saves. **Rebuild from Source** later does build, image, push and opens the form again. Registry tokens get rotated: if saving or `verify_image` fails with `Unable to login with the given credentials`, the stored login is stale; create a new version through `edgegap_create_app_version` without a login (it sends `registry_profile: "Edgegap"`), or re-enter it from the Container Registry page.
 
+**API (no MCP, or no form):** `POST /v1/app` once, then `POST /v1/app/<app>/version` with the fields in the table below, `"registry_profile": "Edgegap"` and no registry login (a WebSocket port is `WS` in the request body, with `tls_upgrade: true`). The Unity samples ship this as `scripts/edgegap-setup.ps1` / `.sh`: WebGL Mirror Tanks (`./scripts/edgegap-setup.ps1 -Image tanks-server:<tag>` after **Containerize with Docker**) does registry, short-lived login, push (credentials deleted after), app, version named after the tag, then the matchmaker; desktop Mirror Tanks stops at the version. They read `EDGEGAP_API_TOKEN` from the shell and reuse what exists; `-App` / `--app` and `-Name` / `--name` rename the app and matchmaker for another game; set the port in its version body to the game's first.
+
 **MCP:** `edgegap_list_apps` first (avoid duplicates; free tier allows 2 apps and 2 versions). Then `edgegap_create_app` (`name`, e.g. the game name in kebab-case) if needed.
 
 `edgegap_create_app_version`:
@@ -119,7 +121,7 @@ With `FirstPlayerTimeoutSeconds = 120`, the lifecycle script stops a direct depl
 
 ## 7. MCP tool caveats (@edgegap/mcp 0.3.3+, hosted and npm)
 
-- `edgegap_get_registry_credentials` (0.26.0+): a push login that works for 24 hours, for Edgegap sign-in and any API token; delete it with `edgegap_delete_registry_credentials` after the push. Older servers answer `status: "manual_steps_required"`: the developer logs in with the dashboard's Container Registry login.
+- `edgegap_get_registry_credentials` (0.26.0+): a push login that works for 24 hours, for Edgegap sign-in and any API token; delete it with `edgegap_delete_registry_credentials` after the push. Older servers answer `status: "manual_steps_required"`: the developer issues the same short-lived login with their token (`POST /v3/container-registry/short-lived-credentials`, deleted after the push) or uses the dashboard's Container Registry login.
 - `edgegap_list_registry_tags`: image name only.
 - `edgegap_create_app_version`: accepts `tls_upgrade` per WS/HTTP port. Without a registry login it sends `registry_profile: "Edgegap"` for registry.edgegap.com (0.17.0+); for any other private registry it creates the version without a login and gives no warning, so pass that registry's pull login.
 - `edgegap_list_app_versions`: shows `registry_credentials_set` and per-port `tls_upgrade`. Use it to verify the version before deploying.
@@ -131,4 +133,4 @@ With `FirstPlayerTimeoutSeconds = 120`, the lifecycle script stops a direct depl
 
 ## 8. Free tier limits
 
-1 concurrent deployment; deployments stop after 60 min; 2 apps; 2 app versions; 10 GB registry; 1.5 vCPU / 3 GB per deployment; matchmaker stops 3 h after each start (restart from dashboard). Errors: `You have reached you Application limit of 2`, `... Application Version limit of 2` → delete or reuse an old version (dashboard), or upgrade.
+1 concurrent deployment; deployments stop after 60 min; 2 apps; 2 app versions; 10 GB registry; 1.5 vCPU / 3 GB per deployment; matchmaker stops 3 h after each start (start it again with `edgegap_start_matchmaker`, `POST /v3/managed-services/matchmaking/instances/<id>/start` or the dashboard). Errors: `You have reached you Application limit of 2`, `... Application Version limit of 2` → delete or reuse an old version (`edgegap_delete_app_version`, `DELETE /v1/app/<app>/version/<version>` or the dashboard), or upgrade.

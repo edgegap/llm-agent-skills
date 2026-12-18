@@ -1,8 +1,8 @@
 ---
 name: edgegap-html5
-description: 'HTML5 multiplayer games on Edgegap: a 2D browser game (Phaser, plain canvas 2D, PixiJS, Kaplay) with an authoritative Node.js WebSocket server per match, Find Match from the page with the Edgegap JS SDK, wss with TLS Upgrade. Load this before using any Edgegap MCP tool on a Phaser or 2D canvas game that has or needs its own ws server. Templates from netcode-sample-html5-phaser (Splat Arena, Phaser 4): 2D server rules with movement, projectiles, hits, cooldowns and bots; a no-build Phaser client with interpolation and bullet extrapolation; a matchmaker profile; headless tests; a Windows script that builds, pushes, deploys and waits for the self-stop with tokens kept in the console. Use for "html5 multiplayer game", "make my Phaser game multiplayer", "host my canvas game server", "Find Match for a 2D web game". 3D web games (Three.js, Babylon.js, PlayCanvas): edgegap-threejs. Colyseus: edgegap-colyseus. Single-player games from an AI tool: edgegap-vibe-coded. One HTML file from a chat: edgegap-chat-canvas.'
+description: 'HTML5 multiplayer games on Edgegap: a 2D browser game (Phaser, plain canvas 2D, PixiJS, Kaplay) with an authoritative Node.js WebSocket server per match, Find Match from the page with the Edgegap JS SDK, wss with TLS Upgrade. Load this before using any Edgegap MCP tool on a Phaser or 2D canvas game that has or needs its own ws server. Templates from netcode-sample-html5-phaser (Splat Arena, Phaser 4): 2D server rules with movement, projectiles, hits, cooldowns and bots; a no-build Phaser client with interpolation and bullet extrapolation; a matchmaker profile; headless tests; a Node setup script that pushes, creates the app version and matchmaker and deploys through the Edgegap API. Use for "html5 multiplayer game", "make my Phaser game multiplayer", "host my canvas game server", "Find Match for a 2D web game". 3D web games (Three.js, Babylon.js, PlayCanvas): edgegap-threejs. Colyseus: edgegap-colyseus. Single-player games from an AI tool: edgegap-vibe-coded. One HTML file from a chat: edgegap-chat-canvas.'
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
 ---
 
 # Edgegap for HTML5 games: Phaser or canvas 2D, one Node.js server per match
@@ -35,9 +35,9 @@ Why this shape, so you can defend it:
 
 ## How to work
 
-- **Be the engineer.** Read the game, write the server and client changes, run Node, Docker and the Edgegap MCP tools, read logs. Hand the developer only account steps: registry login, creating the matchmaker in the dashboard, playtesting.
+- **Be the engineer.** Read the game, write the server and client changes, run Node, Docker and the Edgegap MCP tools, read logs. Hand the developer only account steps: their Edgegap token in their own shell when there is no MCP, playtesting.
 - **One layer at a time**: game on a local server, then container, then one direct deployment, then matchmaker, then browser. Each phase has a check.
-- **Secrets** (full rules: [the edgegap skill's agent rules](../edgegap/references/agent-rules.md)): the Edgegap API token and registry token never go in a page, the image, git or chat. When the developer must type them, give them a script that reads them with hidden input into the current console only (`assets/tools/edgegap-env.ps1` on Windows) and run the next steps in that same console.
+- **Secrets** (full rules: [the edgegap skill's agent rules](../edgegap/references/agent-rules.md)): the Edgegap API token never goes in a page, the image, git or chat. Without the MCP the developer sets `EDGEGAP_API_TOKEN` in their own shell and runs `assets/tools/edgegap-setup.mjs` there; it issues short-lived registry logins itself, so there is no registry token to handle.
 - **Money.** Ask before deploying. Tag test deployments and stop only the ones you started.
 
 ## Phase 0: Understand the game
@@ -85,13 +85,13 @@ Other renderers: keep `main.js`, `net.js`, the protocol and the server, and rewr
 
 Follow `edgegap-threejs` Phase 3 and [deploy.md](../edgegap-threejs/references/deploy.md) §1 to §3: `docker build --platform linux/amd64`, push a unique tag (UTC `YYYYMMDD-HHMM`), app version with port `7777`, protocol **WS**, name `gameport`, `tls_upgrade: true`, 256 CPU units / 512 MB, max duration 30, `restart_policy: "never"`, then one deployment near the player.
 
-On Windows, `assets/tools/edgegap-test.ps1 all` does it in one console: it dot-sources `assets/tools/edgegap-env.ps1` (Edgegap API token and registry token read as hidden input, kept in that console's environment only), logs Docker in with `--password-stdin`, builds and pushes, creates the app (first time) and the version through the v1 API, deploys near the developer's public IP, prints `READY wss://...`, then polls until the deployment stops itself and stops it after 15 minutes otherwise. It uses `docker.exe`, or Docker Engine inside WSL (`wsl -e docker`) when Docker Desktop isn't installed; Docker's apt install in WSL needs the developer's Ubuntu password, so they type it in the console. Windows blocks scripts by default: run it after `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`, which lasts for that console only.
+Without the MCP, `assets/tools/edgegap-setup.mjs` (copy to `tools/`, from [netcode-sample-html5-phaser](https://github.com/edgegap/netcode-sample-html5-phaser)) does it with the API from the developer's shell (`EDGEGAP_API_TOKEN` set there): `node tools/edgegap-setup.mjs --image <local image> --deploy` creates the registry if needed, pushes with a short-lived login it deletes afterwards, creates the app and the version (`registry_profile: "Edgegap"`, port `WS`), and deploys one server near the developer, printing its `wss://` URL. Node 18+ on any OS; Docker Desktop or Docker Engine (WSL works).
 
 ✅ Check: while the deployment is up, `SERVER_URL=wss://<fqdn>:<port> node tools/e2e.mjs 2` ([e2e.mjs](../edgegap-threejs/assets/tools/e2e.mjs) with `splatInput`-style test input from `assets/tools/headless-player.mjs`) plays a whole match and sees the deployment stop itself.
 
 ## Phase 4: Matchmaker
 
-Start from `assets/matchmaker/splat-arena.json`: one free-for-all profile, 2 to 8 players, a 20 s expansion that lets a lone player in (bots fill), 30 s ticket expiry. Set `application.version`, rename the profile to match `config.profile` in the client, and list every page origin in `allowed_cors_origins` (scheme + host + port; itch.io embeds are `https://html-classic.itch.zone`). The developer creates it in the dashboard (Matchmaker, Create, upload, **Create and Start**) and pastes the **API URL** and **Auth Token**. Teams, parties and rate limits: [deploy.md](../edgegap-threejs/references/deploy.md) §4.
+Start from `assets/matchmaker/splat-arena.json`: one free-for-all profile, 2 to 8 players, a 20 s expansion that lets a lone player in (bots fill), 30 s ticket expiry. Set `application.version`, rename the profile to match `config.profile` in the client, and list every page origin in `allowed_cors_origins` (scheme + host + port; itch.io embeds are `https://html-classic.itch.zone`). Create and start it with the MCP (`edgegap-matchmaking` Step 5, ask first) or `node tools/edgegap-setup.mjs --only matchmaker` (reads `matchmaker/splat-arena.json`, `--config` for another file; v3 create, start and `/access`, prints the **API URL** and **Auth Token**; `--delete` stops and deletes it). The dashboard (Matchmaker, Create, upload, **Create and Start**) is the manual alternative. Teams, parties and rate limits: [deploy.md](../edgegap-threejs/references/deploy.md) §4.
 
 ## Phase 5: End-to-end test and hand-off
 
@@ -107,7 +107,7 @@ Hand-off: what changed where; app, version and matchmaker names; how to ship a n
 
 - `assets/client/`: `index.html`, `main.js`, `scene.js`, `net.js`, `config.js`, `style.css` (Phaser 4 client, Find Match, local and direct modes).
 - `assets/server/game.js`: Splat Arena's rules, a 2D example of the room contract. `assets/server/util.js`: 2D helpers (clamp, box push-out, ranking).
-- `assets/tools/`: `headless-player.mjs` (test player with 2D aim-and-fire input), `local-test.mjs` (one local match, CI-ready), `edgegap-env.ps1` and `edgegap-test.ps1` (Windows: credentials in the console, build, push, version, deploy, wait for self-stop).
+- `assets/tools/`: `headless-player.mjs` (test player with 2D aim-and-fire input), `local-test.mjs` (one local match, CI-ready), `edgegap-setup.mjs` (API setup: registry with short-lived logins, push, app + version, matchmaker, `--deploy`, `--delete`).
 - `assets/matchmaker/splat-arena.json`: a free-for-all profile with bots for a lone player.
 
 Related skills in this pack, if installed: `edgegap` (platform and safety rules), `edgegap-threejs` (shared server, deploy and matchmaker references; 3D clients), `edgegap-browser-wasm` (client prediction, WASM physics, `wss://` errors), `edgegap-vibe-coded`, `edgegap-chat-canvas`, `edgegap-colyseus`, `edgegap-matchmaking`, `edgegap-troubleshoot`, `edgegap-launch`.

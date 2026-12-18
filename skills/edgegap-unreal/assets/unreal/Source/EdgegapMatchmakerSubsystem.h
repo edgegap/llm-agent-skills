@@ -63,11 +63,11 @@ public:
 	UPROPERTY(config)
 	bool bEnabled = false;
 
-	/** Matchmaker API URL from the dashboard. Keep it quoted in the ini: unquoted, the parser cuts it at "//". */
+	/** Matchmaker API URL (printed by edgegap-setup, or the dashboard). Keep it quoted in the ini: unquoted, the parser cuts it at "//". */
 	UPROPERTY(config)
 	FString MatchmakerUrl;
 
-	/** Matchmaker auth token from the dashboard. Safe to ship in clients: it grants no Edgegap API access. */
+	/** Matchmaker auth token (printed by edgegap-setup, or the dashboard). Safe to ship in clients: it grants no Edgegap API access. */
 	UPROPERTY(config)
 	FString AuthToken;
 

@@ -6,9 +6,9 @@ Everything here was done for Orb Arena on 2026-11-09. Values in `<angle brackets
 
 Copy `edgegap-threejs` `assets/ci/server-image.yml` to `.github/workflows/`, set `IMAGE` to the game name, and add `client/rules.js` to the `paths` filter (the server imports it). Replace its test step with the game's local match test (`MATCH_SECONDS=90 node tests/local-match.mjs`).
 
-Repository settings:
-- variable `EDGEGAP_REGISTRY_PROJECT` = `<project>`, the first part of the repository names on the dashboard's Container Registry page; not a secret, the agent can set it;
-- secrets `EDGEGAP_REGISTRY_USERNAME` and `EDGEGAP_REGISTRY_TOKEN` from the Credentials box on that page. The developer types them into GitHub; they never go through chat. Warn them not to click Regenerate Token if other pipelines push to that registry.
+Repository settings: one secret, `EDGEGAP_API_TOKEN` (an Edgegap API token; the value starts with `token `). The developer types it into GitHub; it never goes through chat. The workflow calls `POST /v3/container-registry` for the registry project and `POST /v3/container-registry/short-lived-credentials` for a push login, and deletes the login after the push, so nothing long-lived sits in CI.
+
+Without CI, `node scripts/edgegap-setup.mjs` from [netcode-sample-fal-relic-rumble](https://github.com/edgegap/netcode-sample-fal-relic-rumble) builds, pushes with the same short-lived login, creates the app and version, and creates, starts and reads the matchmaker (`--skip-image`, `--origin`, `--delete`).
 
 `docker/build-push-action` must have:
 
@@ -17,7 +17,7 @@ Repository settings:
           sbom: false
 ```
 
-With the defaults, BuildKit adds provenance attestations and pushes an image index instead of a plain manifest. Orb Arena's first image (built with the defaults) failed every deployment of the version in about 8 s with `Unable to pull image from registry. Make sure the registry, repository and tag are valid`; rebuilt with the two lines above and put on the same version (same registry login), it pulled and ran. Each failed deployment is retried by the matchmaker (`max_deployment_retry_count`), so one bad image shows up as a burst of short deployments.
+With the defaults, BuildKit adds provenance attestations and pushes an image index instead of a plain manifest. Orb Arena's first image (built with the defaults) failed every deployment of the version in about 8 s with `Unable to pull image from registry. Make sure the registry, repository and tag are valid`; rebuilt with the two lines above and put on the same version, it pulled and ran. Each failed deployment is retried by the matchmaker (`max_deployment_retry_count`), so one bad image shows up as a burst of short deployments.
 
 The agent's sandbox often can't build or push: Docker Hub base images and `registry.edgegap.com` may be blocked by its network policy. CI avoids both.
 
@@ -27,7 +27,7 @@ The agent's sandbox often can't build or push: Docker Hub base images and `regis
 |---|---|
 | Name | the image tag (`YYYYMMDD-HHMM`) |
 | Image | `registry.edgegap.com`, `<project>/<game>`, tag = name |
-| Registry login | none with the MCP (`registry_profile: "Edgegap"` is sent for you); the dashboard fills the Edgegap pull login itself |
+| Registry login | none: `registry_profile: "Edgegap"` (the MCP and the setup script send it; in `POST /v1/app/<app>/version` bodies add it yourself; the dashboard fills it itself) |
 | vCPU / memory | 256 units (0.25 vCPU) / 512 MB |
 | Port | 7777, protocol WS, name `gameport`, TLS Upgrade on, verifications off |
 | Restart policy | Never |
@@ -36,7 +36,16 @@ The agent's sandbox often can't build or push: Docker Hub base images and `regis
 
 With the Edgegap MCP connected: `edgegap_create_app` and `edgegap_create_app_version` with these values, then `edgegap_list_app_versions` shows `registry_credentials_set: true`.
 
-Without the Edgegap MCP (for example a chat that can't connect it), use the dashboard with the developer signed in:
+Without the Edgegap MCP (for example a chat that can't connect it), the developer runs the sample's setup script with their token in their own shell, or the same API calls:
+
+```bash
+curl -fsS -X POST https://api.edgegap.com/v1/app -H "Authorization: $EDGEGAP_API_TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"<game>","is_active":true,"image":"<app icon: a small base64 PNG>"}'
+curl -fsS -X POST https://api.edgegap.com/v1/app/<game>/version -H "Authorization: $EDGEGAP_API_TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"<tag>","docker_repository":"registry.edgegap.com","docker_image":"<project>/<game>","docker_tag":"<tag>","registry_profile":"Edgegap","req_cpu":256,"req_memory":512,"max_duration":30,"restart_policy":"never","ports":[{"port":7777,"protocol":"WS","name":"gameport","tls_upgrade":true}]}'
+```
+
+In v1 request bodies the WebSocket protocol is `WS` (reads return `Websocket`). Or the dashboard, with the developer signed in:
 1. Applications > Create application, name.
 2. The version form: name, vCPU slider to 0.25, Registry "Edgegap (registry.edgegap.com)", repository and tag, max duration, restart policy. Submit.
 3. The Create Port dialog opens right after: port, protocol WS (default is UDP), name, TLS Upgrade on. Submit.
@@ -50,7 +59,7 @@ Start from `edgegap-threejs` `assets/matchmaker/casual.json`. Orb Arena's:
 
 ```json
 {
-  "version": "3.3.2",
+  "version": "3.3.3",
   "inspect": true,
   "max_deployment_retry_count": 3,
   "allowed_cors_origins": ["http://localhost:8080", "https://<org>.github.io"],
@@ -69,7 +78,7 @@ Start from `edgegap-threejs` `assets/matchmaker/casual.json`. Orb Arena's:
 }
 ```
 
-The developer creates it: Matchmakers > Create Matchmaker > upload > Create and Start. "Docker image ... is not cached" and "Container image ... is not valid" warnings appeared for a working private image; continue and let the e2e test decide. Changing the config later: Stop > Configuration tab > edit > Save Configuration > Start; the API URL and Auth Token stayed the same across that restart.
+Create it with the MCP (`edgegap-matchmaking` Step 5), with `node scripts/edgegap-setup.mjs` from the sample (the v3 calls: `/v3/managed-services/matchmaking/instances` with `"tier": "free"`, `"service_version": "3.3.3"`, then `/start` and `/access` for the URL and token), or in the dashboard: Matchmakers > Create Matchmaker > upload > Create and Start. "Docker image ... is not cached" and "Container image ... is not valid" warnings appeared for a working private image; continue and let the e2e test decide. Changing the config later: `edgegap_restart_matchmaker`, the v3 stop / update / start, or Stop > Configuration tab > edit > Save Configuration > Start in the dashboard; the API URL and Auth Token stayed the same across that restart.
 
 The free tier stops the matchmaker about 3 hours after each start and runs one deployment at a time.
 

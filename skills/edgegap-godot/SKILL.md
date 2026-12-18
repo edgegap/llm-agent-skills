@@ -2,7 +2,7 @@
 name: edgegap-godot
 description: 'Godot 4 + Edgegap: take a Godot multiplayer game (MultiplayerAPI, @rpc, ENetMultiplayerPeer, WebSocketMultiplayerPeer, MultiplayerSpawner, netfox) to dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on a Godot project (project.godot, .gd, .tscn, export_presets.cfg). It has tested GDScript templates (a server lifecycle autoload that waits for the matched players and stops its own deployment, a matchmaker client and Find Match button), the Edgegap Godot plugin build (export, image, push from the editor), app version ports (UDP for ENet, WS + TLS Upgrade for web and wss), matchmaker config, and fixes for Godot pitfalls: empty server logs, export allowlists that drop new scripts, join validation that silently blocks matched players. Use when a Godot dev wants online play: "host my Godot game", "nobody should host", "Find Match button", "Godot web multiplayer", or is debugging Godot deployments, ports or matchmaking on Edgegap.'
 metadata:
-  version: "0.4.0"
+  version: "0.6.0"
 ---
 
 # Edgegap for Godot 4: dedicated servers + matchmaking
@@ -54,7 +54,7 @@ Read `references/godot.md` §2-§5.
 The [Edgegap Godot plugin](https://github.com/edgegap/buildtool-godot-plugin) (1.0.10 or newer, Godot 4.3+) exports the Linux server, builds the image, tests it locally, pushes it and deploys it from an **Edgegap** editor dock. Use it instead of writing export presets, Dockerfiles and registry logins.
 1. Install into `res://addons/edgegap/`: the Godot Asset Store ("edgegap"), or `git clone --depth 1 https://github.com/edgegap/buildtool-godot-plugin.git addons/edgegap` then delete `addons/edgegap/.git`. Enable it: Project Settings → Plugins, or add `[editor_plugins] enabled=PackedStringArray("res://addons/edgegap/plugin.cfg")` to `project.godot`.
 2. Copy `assets/docker/.dockerignore` to the project root: the plugin builds with the whole project as context.
-3. Edgegap account and Docker running. The developer pastes an Edgegap API token into the dock (it stays in their editor settings); the dock fetches registry credentials itself, so no `docker login`. Edgegap MCP connected for your part (`references/deploy.md` §1).
+3. Edgegap account and Docker running. The developer pastes an Edgegap API token into the dock (it stays in their editor settings); the dock checks it with `GET /v3/container-registry` and issues a short-lived registry login for each upload (deleted after the push), so no `docker login`. Edgegap MCP connected for your part (`references/deploy.md` §1).
 
 ✅ Check: `addons/edgegap/plugin.cfg` says 1.0.10 or newer (older versions leak a token into logs and clash with game class names, `references/troubleshooting.md` §4), the editor's Output shows no `Edgegap` errors, and `edgegap_list_apps` succeeds.
 
@@ -64,7 +64,7 @@ The developer clicks through the dock; you only fix what it reports (`references
 1. **Validate export templates** → **Export server**. The plugin creates the `Edgegap Linux Server` preset (Dedicated Server mode, `build/edgegap-linux-server`) if it's missing. With an export allowlist, add the preset yourself first from `assets/godot/export_presets.server.cfg` with the game's filter plus `res://edgegap/*.gd` (`references/godot.md` §6); the plugin never changes an existing preset.
 2. **Containerize** with **Image tag** set to a UTC timestamp `YYYYMMDD-HHMM` (also the app version name). The plugin's default Dockerfile works unchanged: a Dedicated Server export starts headless and `EdgegapServer` starts the server on `PORT`, so no arguments are needed.
 3. **Deploy locally** with **Docker run parameters** `-p <PORT>:<PORT>/udp` (ENet) or `-p <PORT>:<PORT>` (WebSocket): two clients connect and `docker logs` shows the `EDGEGAP` lines.
-4. **Upload** with the application name: it pushes to the Edgegap registry and opens the dashboard's new-version page. Create the version yourself in Phase 4 instead, with the right ports.
+4. **Upload** with the application name: it pushes to the Edgegap registry, then creates the app and a version named after the tag through the API (`registry_profile: "Edgegap"`, UDP 7777). A WebSocket game or another port: create or fix the version in Phase 4 with the right ports. (Plugin releases before the API v3 update open the dashboard's new-version page instead.)
 
 No editor at hand (CI, or the developer wants you to do it): the same build is two commands (`references/deploy.md` §2), plus a push with the short-lived login from `edgegap_get_registry_credentials` (§3).
 
@@ -86,7 +86,7 @@ Read `references/matchmaker.md`.
 
 **Steam games (GodotSteam):** a GodotSteam Server build that logs on to Steam and checks players' auth tickets still builds from the plugin's dock, with the dock's **Dockerfile path** set to the project's own Dockerfile (the plugin's default drops the GDExtension `.so` files and has no `steamclient.so`), and needs `run_callbacks()` on the headless server. Read `references/godotsteam.md`; sample: [server-sample-godotsteam-dedicated-server](https://github.com/edgegap/server-sample-godotsteam-dedicated-server).
 1. `assets/matchmaker/casual.json` (2-4 players, no expansion stage, tickets expire after 30 s) with the app name and version. Web clients: add `allowed_cors_origins`. Save as `matchmaker-config.json` in the project root and give the developer its full path.
-2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Otherwise the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
+2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`; the arena shooter's `scripts/edgegap-setup.py` runs it from the repo's config), or the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
 3. `GET <API URL>/monitor` with the token answers.
 
 ## Phase 6: Client integration
@@ -110,7 +110,7 @@ Hand-off: what was built and where, app/version/matchmaker names, how to ship a 
 
 - `references/godot.md`: reading the project, transports and ports, host → dedicated server, wiring the templates, logs, exports and allowlists, web exports, validating joiners.
 - `references/deploy.md`: MCP connection, the plugin's build and its command-line equivalent, a local test with simulated Edgegap variables, app version ports (UDP / WS + TLS Upgrade), direct deploy, env vars.
-- `references/matchmaker.md`: config, dashboard steps, the `/tickets` contract, injected variables, expansion stages, CORS for web clients.
+- `references/matchmaker.md`: config, creating it (MCP, API, setup script or dashboard), the `/tickets` contract, injected variables, expansion stages, CORS for web clients.
 - `references/troubleshooting.md`: symptom → fix tables.
 - `assets/godot/edgegap/`: `edgegap_settings.gd` (`EdgegapGameSettings`), `edgegap_server.gd` (autoload), `edgegap_matchmaker.gd`, `edgegap_find_match_button.gd`. `assets/godot/export_presets.server.cfg` (the plugin's preset, for allowlists and headless exports), `assets/docker/.dockerignore`, `assets/matchmaker/`.
 

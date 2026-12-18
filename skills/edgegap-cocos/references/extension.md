@@ -36,10 +36,10 @@ Validation the panel applies before building (`validate()` in `workflow.ts`): th
 
 | Panel step | What it runs (from `src/core/`) |
 |---|---|
-| 1. Sign in | Token → registry login (§4). Stored in the Cocos Creator **user** profile, never the project. |
+| 1. Sign in | Token → `POST /v3/container-registry` (creates the organization's registry if it has none, returns host + project; §4). Stored in the Cocos Creator **user** profile, never the project. |
 | 2. Server | Folder, image name, tag (**Now** = new UTC timestamp), port, protocol (WS, TCP, UDP, TCP/UDP, HTTP), TLS Upgrade, port name. **Create Dockerfile** writes a Node starter only if none exists. |
 | 3. Build and test locally | `docker build --platform linux/amd64 -f <dir>/Dockerfile -t registry.edgegap.com/<project>/<image>:<tag> <dir>`; **Run locally** = `docker run -d --rm -p <port>:<port> -e PORT=<port>` (container `edgegap-local-<image>`); **Stop local**. |
-| 4. Upload | `docker login` (password through stdin), `docker push`, `POST /v1/app` if the app is missing (409 = exists), `POST /v1/app/<app>/version` (or `PATCH` when the tag already exists as a version) with the registry login, port, CPU, memory, max duration. |
+| 4. Upload | `POST /v3/container-registry/short-lived-credentials` → `docker login` (secret through stdin) → `docker push` → `DELETE` the login (also when the push fails); `POST /v1/app` if the app is missing (409 = exists), `POST /v1/app/<app>/version` (or `PATCH` when the tag already exists as a version) with `registry_profile: "Edgegap"`, port, CPU, memory, max duration. No registry login is stored. |
 | 5. Deploy a test server | `GET /v1/ip`, `POST /v2/deployments` near that IP with tag `cocos-plugin`, polls `GET /v1/status/<id>` every 2 s up to 5 minutes, shows `wss://<fqdn>:<external>`; **Stop server** = `DELETE /v1/stop/<id>` (404/410 = already gone). The last deployment ID is kept in the project-local profile. |
 
 The panel's Log shows every command and API call; passwords are never logged.
@@ -48,8 +48,8 @@ The test server is for the developer. Players go through the matchmaker (or a ba
 
 ## 4. Tokens
 
-- **Get a token** opens the dashboard's one-click sign-in, which shows a **quick-start token**. With it, the extension calls `POST /v1/wizard/init-quick-start` and `GET /v1/wizard/registry-credentials` and gets the registry login automatically.
-- A **regular API token** (User Settings → Tokens) is valid but those wizard endpoints answer `403 ... not a quick start token`; the extension then checks the token with `GET /v1/apps` and asks for **Project, Username and Token** from the dashboard's Container Registry page.
+- Any Edgegap API token works: **Get a token** (the dashboard's one-click sign-in) or User Settings → Tokens. **Verify and sign in** calls `POST /v3/container-registry` and shows the registry project; every upload issues its own short-lived push login and deletes it after the push, so there is no registry username or token to enter.
+- An older extension (before the API v3 release) used `/v1/wizard/registry-credentials` and asked regular tokens for Project, Username and Token; update it from [buildtool-cocos-plugin](https://github.com/edgegap/buildtool-cocos-plugin).
 - The token is the developer's to paste. Never type it into the panel, a settings file, the client or chat yourself; full rules in [the edgegap skill's agent rules](../../edgegap/references/agent-rules.md). The same token controls the whole organization.
 
 ## 5. Headless run (same code)
@@ -60,12 +60,12 @@ The test server is for the developer. Players go through the matchmaker (or a ba
 EDGEGAP_API_TOKEN=<token> node extensions/edgegap-extension/scripts/e2e.mjs --project . --deploy --check "node <bot client> --server={url}"
 ```
 
-With a regular API token also set `EDGEGAP_REGISTRY_PROJECT`, `EDGEGAP_REGISTRY_USERNAME`, `EDGEGAP_REGISTRY_TOKEN`. It builds, runs the container locally until any HTTP answer on the port (15 s), pushes, creates/updates the version, and with `--deploy` starts one server, runs `--check` with `{url}` replaced, and stops the deployment either way. The tag defaults to a fresh timestamp (`--tag` to override). The developer runs it with their token in their shell; you run it only with their go-ahead, since it deploys (and stops) a billed server. For CI that only ships builds, `edgegap/deploy-action` (`edgegap-launch`) is simpler, as the extension's README says.
+`EDGEGAP_API_TOKEN` is all it needs (any API token). It builds, runs the container locally until any HTTP answer on the port (15 s), pushes, creates/updates the version, and with `--deploy` starts one server, runs `--check` with `{url}` replaced, and stops the deployment either way. The tag defaults to a fresh timestamp (`--tag` to override). The developer runs it with their token in their shell; you run it only with their go-ahead, since it deploys (and stops) a billed server. For CI that only ships builds, `edgegap/deploy-action` (`edgegap-launch`) is simpler, as the extension's README says.
 
 ## 6. What the extension does and doesn't set
 
 Read from `upsertVersion` in `src/core/api.ts`:
-- Sets: image, registry login (`private_username`/`private_token`), `req_cpu`, `req_memory`, `max_duration`, `time_to_deploy: 120`, one port with `to_check: true` and `tls_upgrade`.
+- Sets: image, `registry_profile: "Edgegap"` (no stored login), `req_cpu`, `req_memory`, `max_duration`, `time_to_deploy: 120`, one port with `to_check: true` and `tls_upgrade`.
 - Doesn't set `restart_policy`, env vars, or more than one port. After the first upload, set `restart_policy: "never"` with `edgegap_update_app_version` (or in the dashboard) so a crash doesn't restart an empty match, and add env vars (timeouts, `REQUIRE_TICKET`) the same way. A later upload with the same tag `PATCH`es the version with the panel's fields; check afterwards that the policy and env are still there.
 - `POST /v1/app` requires `image` (an app icon URL); the extension sends an empty string.
 - `/v1/status` reports a WebSocket port's protocol as `WEBSOCKET` (the version API takes `WS`); the extension's `connectionUrl` handles both. Scripts of your own that build the URL from status should too.

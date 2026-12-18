@@ -31,8 +31,8 @@ The Launcher engine runs the editor and clients; the Linux server is built in `g
 
 ## 4. Edgegap and the matchmaker
 
-- App version: port 7777 UDP named `gameport`, 1.5 vCPU / 3 GB, no registry login (the tool sends `registry_profile: "Edgegap"`), env `EOS_SERVER_CLIENT_ID` and `EOS_SERVER_CLIENT_SECRET` (hidden). The MCP can't read back secret values: the developer adds those in the dashboard.
-- `matchmaker-config.json` has one profile per playlist (`controlpoint`, `elimination`, `topdown`); set the app version, create it in the dashboard, copy URL and token to `UserEngine.ini`. The playlist → profile map lives in `DefaultEngine.ini`.
+- App version: port 7777 UDP named `gameport`, 1.5 vCPU / 3 GB, no registry login (the tool sends `registry_profile: "Edgegap"`), env `EOS_SERVER_CLIENT_ID` and `EOS_SERVER_CLIENT_SECRET` (hidden). The sample's `scripts/edgegap-setup.sh` (or `.ps1`) does it from the developer's shell: with `EDGEGAP_API_TOKEN`, `EOS_SERVER_CLIENT_ID` and `EOS_SERVER_CLIENT_SECRET` set, `--image lyra:local` pushes with short-lived registry credentials, creates the app and version through `/v1/app` with the secret hidden, then creates and starts the matchmaker. The secret never passes through you; the dashboard (add the variables on the version) is the manual alternative.
+- `matchmaker-config.json` has one profile per playlist (`controlpoint`, `elimination`, `topdown`); the setup script points the profiles at the version, creates the matchmaker through `/v3/managed-services/matchmaking` (`--only matchmaker --tag <version>` for an existing version; `--delete` removes it) and prints the URL and token for `UserEngine.ini`. The playlist → profile map lives in `DefaultEngine.ini`.
 
 ## 5. Test
 

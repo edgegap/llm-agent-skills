@@ -8,7 +8,7 @@
 | Find Match: "Function exited due to an error" (`WORKER_ERROR`) | A secret is missing; the function throws at start. Dashboard → Edge Functions → logs names it. `secrets set`, no redeploy needed. |
 | Find Match: `null value in column "id" of relation "tickets"` | Old template keyed tickets by `ticket_id`, which `POST /groups` returns as `null`. Use the current migration (key = `member_id`). |
 | Find Match: "Matchmaker: HTTP 401" | `EDGEGAP_MM_TOKEN` is wrong: the matchmaker's Auth Token, not the Edgegap API token. |
-| Searching, then "No match found in time" | Matchmaker stopped, its profile points at a missing or inactive version, or no expansion lets a lone player in. Dashboard → Matchmaker. |
+| Searching, then "No match found in time" | Matchmaker stopped, its profile points at a missing or inactive version, or no expansion lets a lone player in. Check it with `edgegap_get_matchmaker`, `GET /v3/managed-services/matchmaking/instances`, or Dashboard → Matchmaker. |
 | Game server: `Not signed in: Sign in first` | The client sent no token (Supabase not configured on the page, or `?server=` direct mode). |
 | `Not signed in: signature verification failed` / `unexpected "iss"` | The server's `SUPABASE_URL` is another project than the page's, or the token was edited. |
 | JWKS has no keys | Legacy HS256 project: migrate to asymmetric signing keys, or verify through `/auth/v1/user` (`game-server.md` §4). |

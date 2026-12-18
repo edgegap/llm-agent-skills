@@ -50,7 +50,7 @@ const ticket = mm.ticketId;                // send it in hello; the server can c
 - The SDK polls about once a second, retries `429`/`5xx` with backoff, and `findMatch` rejects with "Ticket expired before a match was found" when the ticket reaches `CANCELLED` (`ticket_expiration_period`, 30 s in `assets/matchmaker/casual.json`).
 - `getConnectionUrl(assignment, "gameport")` (inside `findMatch`) needs the port named `gameport` and WS; it throws for TCP/UDP ports. Rename `portName` if the app version uses another name.
 - The SDK's README requires a global `fetch` and `AbortController` (its Requirements section). Web builds have both. For Cocos native and mini-game runtimes, test `typeof fetch` on the target before relying on Find Match there, and on a runtime without it call the matchmaker from your own backend or a small `XMLHttpRequest` client.
-- Profiles, teams, parties, regions, backfill and the ticket API: `edgegap-matchmaking`. Start from `assets/matchmaker/casual.json` (2 to 8 players, one profile). The developer creates it in the dashboard (Matchmaker → Create → upload → **Create and Start**) and copies the **API URL** and **Auth Token**.
+- Profiles, teams, parties, regions, backfill and the ticket API: `edgegap-matchmaking`. Start from `assets/matchmaker/casual.json` (2 to 8 players, one profile). Create it through the MCP or the v3 API (`edgegap-matchmaking` Step 5; `/access` gives the **API URL** and **Auth Token**), or in the dashboard.
 
 ## 5. CORS and page origins
 

@@ -18,7 +18,7 @@ Contents
   claude mcp add --transport http edgegap https://mcp.edgegap.com/mcp --scope user
   ```
   then `/mcp` → `edgegap` → sign in with their Edgegap account (they pick the organization and approve what the connection may do; no API token is pasted anywhere). Claude Desktop and claude.ai: Settings → Connectors → add a custom connector with that URL, connect, sign in. An old entry that still sends an `Authorization` header is refused: `claude mcp remove edgegap --scope user`, add it again, sign in.
-- Without MCP, guide the developer through the dashboard and ask them to paste results.
+- Without MCP, the developer runs the API calls with their own token (registry, `/v1/app` + version, `/v3/managed-services/...` as in `edgegap-matchmaking` Step 5), or uses the dashboard, and pastes non-secret results.
 
 ## 2. The server build: plugin dock or command line
 
@@ -28,11 +28,11 @@ The dock's steps, each with a status line and details in Output (Docker build an
 
 | Dock step | What it does |
 |---|---|
-| Connect Account | Checks the API token (`POST /v1/wizard/init-quick-start`) and stores registry credentials in editor settings |
+| Connect Account | Checks the API token with `GET /v3/container-registry` (`POST` creates the registry when the organization has none); no registry login is stored |
 | Validate export templates / Export server | Creates the `Edgegap Linux Server` preset if missing (never edits an existing one), then `--headless --export-debug` to `build/edgegap-linux-server.x86_64` + `.pck` |
 | Containerize | `docker build -f addons/edgegap/defaults/Dockerfile --build-arg SERVER_BUILD_PATH=build/edgegap-linux-server -t <image>:<tag> <project root>`; `--platform linux/amd64` added on ARM. Image name defaults to `application/config/name` in kebab case |
 | Deploy locally / Stop | `docker run` with the run parameters (default `-p 7777/udp`: change it to the game's port and protocol) |
-| Upload | Logs in to the registry, tags and pushes, then opens the dashboard's create-version page |
+| Upload | Issues short-lived registry credentials (`POST /v3/container-registry/short-lived-credentials`), logs in with `--password-stdin`, tags and pushes, deletes the credentials, then creates the app (`POST /v1/app`) and the version (`POST /v1/app/<app>/version`, UDP 7777, `registry_profile: "Edgegap"`, name = tag). Older plugin releases open the dashboard's create-version page instead |
 | Deploy to cloud | `POST /v2/deployments` near your public IP, tagged `quickstart`; polls until ready; Stop ends it |
 | Rebuild from source | Export + Containerize in one click |
 

@@ -2,7 +2,7 @@
 name: edgegap-ngo
 description: 'Netcode for GameObjects (NGO) + Edgegap: take a Unity game built on NGO to dedicated servers and matchmaking, end to end. Load this before using any Edgegap MCP tool on an NGO project (com.unity.netcode.gameobjects, NetworkManager, UnityTransport, StartHost, ConnectionManager, Boss Room). It has NGO C# templates verified on Edgegap, no scene edits (server start and self-stop, Find Match panel, settings asset), a Boss Room adapter, the Edgegap Unity plugin for build, image, push and deploy, port 7777 UDP app version, matchmaker config, and fixes for NGO pitfalls: host-only logic, connection payloads and approval, UnityTransport needing an IP, client-only code on the server, Relay leftovers. Use when an NGO dev wants online play: "host my NGO game", "nobody should host", "replace Unity Relay or Multiplay", "Boss Room on Edgegap", "Find Match button", or debugs NGO deployments, ports or matchmaking. Mirror or WebGL-first games: edgegap-unity. FishNet: edgegap-fishnet. PurrNet: edgegap-purrnet.'
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Edgegap for Netcode for GameObjects: dedicated servers + matchmaking
@@ -31,7 +31,7 @@ Read, don't ask:
 - Code that won't compile or run without UGS: a UGS Matchmaker client without `com.unity.services.matchmaker`, Relay-only connect paths.
 - Targets: desktop clients use UDP. WebGL needs WebSockets (`references/ngo.md` §7).
 
-Then ask, in one message, only what you couldn't infer: players per match, platforms, Edgegap account and Docker. Offer defaults. Building without the Editor: you push with the short-lived login from `edgegap_get_registry_credentials`; CI needs the registry Username and Token from the dashboard's Container Registry page in its secrets, so ask for those now, not mid-deploy.
+Then ask, in one message, only what you couldn't infer: players per match, platforms, Edgegap account and Docker. Offer defaults. Building without the Editor: you push with the short-lived login from `edgegap_get_registry_credentials`; CI needs only an `EDGEGAP_API_TOKEN` secret and issues a short-lived login per run (`edgegap-launch`), so ask for it now, not mid-deploy.
 
 ## Phase 1: Make the game dedicated-server ready
 
@@ -55,7 +55,7 @@ Edgegap account, Docker running, Unity **Linux Build Support (Mono)** + **Linux 
 Copy `assets/docker/.dockerignore` to the project root (the plugin's Docker context is the project root; without it Docker sends the whole project). Then the developer opens **Tools → Edgegap Server Hosting** and goes top to bottom:
 1. **Sign in with Edgegap** → **Build server** → **Containerize with Docker** (Image Name; empty tag = UTC timestamp).
 2. **Test Your Server Locally**: Optional Docker Run Parameters `-p 7777:7777/udp` → **Deploy local container**; two clients on `127.0.0.1:7777`; **Terminate**.
-3. **Upload image and Create app version** (Application Name). It pushes and opens the dashboard version form: replace the default port with `gameport` / `7777` / **UDP**, make sure the registry login is set (a Registry Profile, or the Container Registry username and token), save.
+3. **Upload image and Create app version** (Application Name). It pushes and opens the dashboard version form: replace the default port with `gameport` / `7777` / **UDP**, make sure the registry login is set (a Registry Profile, or the Container Registry username and token), save. Through the API instead: after **Containerize with Docker**, a `scripts/edgegap-setup.ps1` / `.sh` like the NGO samples' (Boss Room, Ultimate Glove Ball, 2D Space Shooter, MR Tabletop) pushes with a short-lived login and creates the app and version (`gameport` 7777 UDP, `registry_profile: "Edgegap"`) with the developer's `EDGEGAP_API_TOKEN` (`references/deploy.md` §4).
 
 No Editor (CI, or you run it): the same steps from the command line in `references/deploy.md` §2-4.
 
@@ -73,7 +73,7 @@ No Editor (CI, or you run it): the same steps from the command line in `referenc
 
 Read `references/matchmaker.md`.
 1. `assets/matchmaker/casual.json` with the app name and version. Keep `ticket_expiration_period` at `30s` and **no expansion stage**: `min_team_size` < `max_team_size` already gives partial matches, and expansions cost the matchmaker a lot of performance. Save as `matchmaker-config.json` in the project root and give the developer its full path to upload.
-2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Otherwise the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
+2. With the MCP, create and start it as in `edgegap-matchmaking` Step 5 (ask first): it returns the **API URL** and **Auth Token**. Without the MCP, the project's `scripts/edgegap-setup` (copied from Boss Room's) or the v3 API does the same (`edgegap-matchmaking` Step 5: create, `/start`, `/access`), or the dashboard: Create Matchmaker → upload → Create and Start → copy **API URL** and **Auth Token**.
 3. `GET <API URL>/monitor` with the token answers `HEALTHY`.
 
 ## Phase 6: Client integration
@@ -96,7 +96,7 @@ Hand-off: what was built and where, app/version/matchmaker names, how to ship a 
 
 - `references/ngo.md`: what the templates do, host → dedicated conversion, ports and UnityTransport, Boss Room-style ConnectionManager games, client-only code on the server, two clients on one machine, WebGL.
 - `references/deploy.md`: MCP connection, the plugin window and its command-line equivalents, image and registry, app version for UDP 7777, direct deploy, command-line test flags.
-- `references/matchmaker.md`: config, dashboard steps, ticket contract, injected variables, expansion stages and testing.
+- `references/matchmaker.md`: config, creating it (MCP, API, setup script or dashboard), ticket contract, injected variables, expansion stages and testing.
 - `references/troubleshooting.md`: symptom → fix tables.
 - `assets/unity/`: `EdgegapBootstrap`, `EdgegapQuitTimer`, `EdgegapSettings` (+ `.meta`, `Resources/EdgegapSettings.asset`), `EdgegapServerLifecycle`, `EdgegapMatchmakingClient`, DTOs, `link.xml`, `Editor/EdgegapPluginBuild` (command-line plugin build). `Examples/BossRoom/`: the verified Boss Room client adapter, server starter and test driver. `assets/docker/.dockerignore` (the Dockerfile is the plugin's), `assets/matchmaker/`.
 

@@ -82,7 +82,7 @@ Local parity check (no Edgegap needed): run the server with `ARBITRIUM_REQUEST_I
 
 `assets/self-host/Dockerfile` (node:22-slim, port 8787, `node src/server.js`) next to the server's `package.json`. Use it rather than the `pkg` binary. Build `linux/amd64`, tag with the UTC build time, push to the Edgegap registry (`references/deploy.md` §2; a 401 means Docker is logged in to another registry project). Our image: 80 MB.
 
-App version (MCP `edgegap_create_app_version`, or the dashboard):
+App version (MCP `edgegap_create_app_version`, `node scripts/edgegap-setup.mjs` from the sample, or the dashboard):
 
 | Field | Value |
 |---|---|
