@@ -1,0 +1,41 @@
+{
+  "version": "3.3.3",
+  "inspect": false,
+  "max_deployment_retry_count": 3,
+  "allowed_cors_origins": [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5176",
+    "http://127.0.0.1:5176"
+  ],
+  "profiles": {
+    "neon-orb-brawl": {
+      "ticket_expiration_period": "30s",
+      "ticket_removal_period": "1m",
+      "group_inactivity_removal_period": "5m",
+      "application": {
+        "name": "neon-orb-brawl",
+        "version": "20261221-1626"
+      },
+      "rules": {
+        "initial": {
+          "match_size": {
+            "type": "player_count",
+            "attributes": {
+              "team_count": 1,
+              "min_team_size": 2,
+              "max_team_size": 4
+            }
+          }
+        },
+        "expansions": {
+          "20": {
+            "match_size": {
+              "min_team_size": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

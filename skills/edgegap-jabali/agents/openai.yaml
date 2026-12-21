@@ -1,0 +1,6 @@
+interface:
+  display_name: "Edgegap Jabali Studio games"
+  short_description: "Jabali Studio games online"
+  default_prompt: "Use $edgegap-jabali to make this Jabali Studio game online multiplayer on Edgegap."
+policy:
+  allow_implicit_invocation: true
