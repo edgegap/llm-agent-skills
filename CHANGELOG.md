@@ -2,6 +2,15 @@
 
 Each skill also carries its own `metadata.version` in its frontmatter, and the `edgegap` skill states the pack version (`Pack version:`), so an agent can tell which copy it has.
 
+## 0.59.0 (unreleased)
+
+New skill for games built in Jabali Studio.
+
+- `edgegap-jabali` 0.1.0: a game Bali (the agent in Jabali Studio) builds as a Vite + TypeScript + Phaser project, made online multiplayer. The prompt asks Bali for every rule in one TypeScript module with no Phaser or browser imports, driven by `step(state, inputs, dt)`; getting the project out of Studio (a local git repo; commit the lockfile, rewrite the `@localhost` first-commit author before going public); a Node.js server that imports Bali's `src/rules.ts` unchanged with `--experimental-strip-types`, seats humans in place of the rules' bots and stops itself; the Phaser Find Match session (`@edgegap/sdk`), Dockerfile, a two-player WebSocket test and the matchmaker profile. Verified end to end on 2026-12-21 with [netcode-sample-jabali-neon-orb-brawl](https://github.com/edgegap/netcode-sample-jabali-neon-orb-brawl): a direct deployment played a full match over `wss://`, and two browser tabs were matched onto one server through Find Match, which stopped itself after the match. Routing: `evals/jabali-routing-eval.json`.
+- `edgegap-vibe-coded` 0.2.1: Jabali Studio games route to `edgegap-jabali`; the sample is listed.
+- `edgegap-samples` 0.1.23: catalog lists netcode-sample-jabali-neon-orb-brawl.
+- `edgegap` 0.59.0 (pack version): route row for Jabali Studio games.
+
 ## 0.58.0 (unreleased)
 
 New skill for games on Cloudflare: the lobby stays on Cloudflare Workers and Durable Objects, and each match runs on Edgegap.

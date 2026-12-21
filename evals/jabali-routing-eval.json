@@ -1,0 +1,14 @@
+[
+  {"query": "Bali built me a Phaser game in Jabali Studio. How do I make it online so my friends can play it?", "expected_skill": "edgegap-jabali"},
+  {"query": "What should I tell Bali in Jabali Studio so the game it builds can run on a real multiplayer server later?", "expected_skill": "edgegap-jabali"},
+  {"query": "My Jabali game has src/rules.ts with step(state, inputs, dt). Put the rules on a dedicated server on Edgegap and add Find Match.", "expected_skill": "edgegap-jabali"},
+  {"query": "I made a drone arena game with jabali.ai, it only has bots. Can real players fight each other on servers?", "expected_skill": "edgegap-jabali"},
+  {"query": "Where does Jabali Studio keep my project so I can add a game server and push it to GitHub?", "expected_skill": "edgegap-jabali"},
+  {"query": "Grok wrote me a little arena game on grok.com, it plays in the preview. How do I make it online?", "expected_skill": "edgegap-grok"},
+  {"query": "Claude made me a game as an artifact on claude.ai. How do I make it online multiplayer?", "expected_skill": "edgegap-chat-canvas"},
+  {"query": "I vibe-coded a single-player game with Lovable and want online matches", "expected_skill": "edgegap-vibe-coded"},
+  {"query": "My hand-written Phaser 4 game needs a Node.js server and Find Match on Edgegap", "expected_skill": "edgegap-html5"},
+  {"query": "How do I make Bali in Jabali Studio use pixel-art sprites instead of shapes?", "expected_skill": null},
+  {"query": "Is Jabali Studio available on Linux?", "expected_skill": null},
+  {"query": "How do I tween a sprite's alpha in Phaser 4?", "expected_skill": null}
+]
